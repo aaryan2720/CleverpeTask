@@ -72,19 +72,14 @@ export default function Login() {
           className="pointer-events-none absolute bottom-10 -left-24 h-[340px] w-[340px] rounded-full bg-[#3B82F6]/15 blur-3xl"
         />
 
-        {/* Top Brand + Team B Badge */}
+        {/* Top Brand + Team B */}
         <div className="relative z-10 flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1D4ED8] shadow-[0_0_24px_rgba(29,78,216,0.45)]">
-            <Zap className="h-4.5 w-4.5 text-white" strokeWidth={2.3} />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1D4ED8] shadow-[0_0_24px_rgba(29,78,216,0.45)]">
+            <Zap className="h-5 w-5 text-white" strokeWidth={2.2} />
           </div>
-          <div className="flex items-center gap-2.5">
-            <span className="text-[17px] font-semibold tracking-tight text-[#F8FAFC]">
-              CleverPe
-            </span>
-            <span className="inline-flex items-center rounded-full border border-[#3B82F6]/35 bg-[#1E293B] px-2.5 py-0.5 text-xs font-medium text-[#93C5FD]">
-              Team B
-            </span>
-          </div>
+          <span className="text-[18px] font-semibold tracking-tight text-[#F8FAFC]">
+            Team B
+          </span>
         </div>
 
         {/* Center Floating Fintech Metric Cards */}
@@ -241,12 +236,11 @@ export default function Login() {
       {/* Right Sign-In Panel */}
       <main className="flex min-h-screen flex-col items-center justify-center bg-white px-6 py-10 sm:px-10">
         {/* Compact Brand Header for Mobile/Tablet */}
-        <div className="mb-8 flex items-center gap-2.5 lg:hidden">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1D4ED8]">
-            <Zap className="h-4.5 w-4.5 text-white" strokeWidth={2.3} />
+        <div className="mb-8 flex items-center gap-3 lg:hidden">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1D4ED8]">
+            <Zap className="h-5 w-5 text-white" strokeWidth={2.2} />
           </div>
-          <span className="text-lg font-bold text-[#0F172A]">CleverPe</span>
-          <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-xs font-semibold text-[#1D4ED8]">
+          <span className="text-[18px] font-semibold tracking-tight text-[#0F172A]">
             Team B
           </span>
         </div>
