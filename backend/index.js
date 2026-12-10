@@ -1,0 +1,57 @@
+
+const express = require('express');
+const cors = require('cors');
+const dotenv = require('dotenv');
+
+// Load environment variables
+dotenv.config();
+
+// Import database connection
+const connectDB = require('./config/db');
+
+// Initialize Express
+const app = express();
+
+// Basic middleware
+app.use(express.json());
+
+// CORS configuration
+app.use(cors({
+    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    credentials: true
+}));
+
+// Health check route
+app.get('/health', (req, res) => {
+    res.status(200).json({
+        success: true,
+        message: 'CleverPe Backend is running',
+        timestamp: new Date().toISOString(),
+        environment: process.env.NODE_ENV || 'development'
+    });
+});
+
+// Start server after database connection
+const PORT = process.env.PORT || 5000;
+
+const startServer = async () => {
+    try {
+        // Connect to MongoDB
+        await connectDB();
+
+        // Start Express server
+        app.listen(PORT, () => {
+            console.log(`CleverPe Backend running on port ${PORT}`);
+            console.log(`Health check: http://localhost:${PORT}/health`);
+        });
+
+    } catch (error) {
+        console.error('Server startup failed:', error.message);
+        process.exit(1);
+    }
+};
+
+// Start application
+startServer();
+
+module.exports = app;
