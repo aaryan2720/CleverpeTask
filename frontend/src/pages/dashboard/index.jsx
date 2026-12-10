@@ -55,6 +55,14 @@ const MERCHANT_BAR_COLORS = [
   '#93C5FD',
 ];
 
+const LENDER_FINANCING_MIX = [
+  { name: 'Axis Finance', value: 38, color: '#1E40AF' },
+  { name: 'HDFC Credit', value: 28, color: '#2563EB' },
+  { name: 'Bajaj Finserv', value: 14, color: '#3B82F6' },
+  { name: 'IDFC First', value: 12, color: '#60A5FA' },
+  { name: 'Tata Capital & Others', value: 8, color: '#93C5FD' },
+];
+
 const ORDER_STATUS_STYLES = {
   Completed: {
     pill: 'bg-[#DCFCE7] text-[#166534]',
@@ -154,6 +162,7 @@ function DashboardContent() {
     ...topMerchants.map((merchant) => merchant.sales || 0),
     1
   );
+  const lenderMix = data?.lenderMix || LENDER_FINANCING_MIX;
   const orderStatus = data?.orderStatus || [];
   const totalOrdersCount =
     stats?.totalOrders?.value ??
@@ -425,17 +434,80 @@ function DashboardContent() {
         </div>
       </section>
 
-      {/* Step 4: Middle-Bottom 2-Column Insights Row */}
-      <section aria-label="Order status insights" className="space-y-4">
+      {/* Middle-Bottom 2-Column Insights Row */}
+      <section aria-label="Financing insights" className="space-y-4">
         <h2 className="text-[18px] font-semibold tracking-[-0.015em] text-[#0F172A]">
-          Insights
+          Financing Insights
         </h2>
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          {/* Left Card: Blank space reserved for upcoming metric */}
-          <div
-            aria-label="Reserved metric space"
-            className="min-h-[260px] rounded-[10px] border border-dashed border-[#E2E8F0] bg-[#FFFFFF]/60"
-          />
+          {/* Left Card: Lender Financing Mix */}
+          <div className="rounded-[10px] border border-[#E2E8F0] bg-[#FFFFFF] p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+            <div>
+              <h3 className="text-[16px] leading-[22px] font-semibold tracking-[-0.01em] text-[#0F172A]">
+                Lender Financing Mix
+              </h3>
+              <p className="mt-1 text-[13px] text-[#64748B]">
+                Distribution of financed volume across lending partners
+              </p>
+            </div>
+
+            <div className="mt-6 flex flex-col items-center gap-6 sm:flex-row">
+              <div className="relative h-[176px] w-[176px] shrink-0">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={lenderMix}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={52}
+                      outerRadius={75}
+                      paddingAngle={0}
+                      stroke="none"
+                      startAngle={90}
+                      endAngle={-270}
+                    >
+                      {lenderMix.map((entry) => (
+                        <Cell key={entry.name} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip content={<DonutTooltip suffix="%" />} />
+                  </PieChart>
+                </ResponsiveContainer>
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="text-[18px] leading-tight font-bold text-[#0F172A] tabular-nums">
+                    100%
+                  </span>
+                  <span className="text-[11px] font-medium text-[#64748B]">
+                    Lender Share
+                  </span>
+                </div>
+              </div>
+
+              <div className="w-full flex-1 space-y-3">
+                {lenderMix.map((item) => (
+                  <div
+                    key={item.name}
+                    className="flex items-center justify-between gap-3 text-[13px]"
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span
+                        className="h-2.5 w-2.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: item.color }}
+                      />
+                      <span className="truncate font-medium text-[#334155]">
+                        {item.name}
+                      </span>
+                    </div>
+                    <span className="shrink-0 font-semibold text-[#0F172A] tabular-nums">
+                      {item.value}%
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
 
           {/* Right Card: Order Status Distribution */}
           <div className="rounded-[10px] border border-[#E2E8F0] bg-[#FFFFFF] p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
