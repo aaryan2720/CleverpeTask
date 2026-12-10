@@ -1,12 +1,6 @@
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  keepPreviousData,
-  QueryClient,
-  QueryClientContext,
-  QueryClientProvider,
-  useQuery,
-} from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
   Calendar,
@@ -29,10 +23,11 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import {
-  getDashboardStats,
-  RECENT_ORDERS_MOCK,
-} from './service/dashboardService';
+import { getMerchantChartData } from './service/merchantChartService';
+import { getOrdersChartData } from './service/ordersChartService';
+import { getOverviewStats } from './service/overviewService';
+import { getRecentOrders } from './service/recentOrdersService';
+import { getSettlementAndInsights } from './service/settlementService';
 
 const DATE_RANGE_OPTIONS = [
   { value: 'today', label: 'Today' },
@@ -55,14 +50,6 @@ const MERCHANT_BAR_COLORS = [
   '#93C5FD',
 ];
 
-const LENDER_FINANCING_MIX = [
-  { name: 'Axis Finance', value: 38, color: '#1E40AF' },
-  { name: 'HDFC Credit', value: 28, color: '#2563EB' },
-  { name: 'Bajaj Finserv', value: 14, color: '#3B82F6' },
-  { name: 'IDFC First', value: 12, color: '#60A5FA' },
-  { name: 'Tata Capital & Others', value: 8, color: '#93C5FD' },
-];
-
 const ORDER_STATUS_STYLES = {
   Completed: {
     pill: 'bg-[#DCFCE7] text-[#166534]',
@@ -82,6 +69,19 @@ const ORDER_STATUS_STYLES = {
   },
 };
 
+function OrdersTooltip({ active, payload, label }) {
+  if (!active || !payload?.length) return null;
+
+  return (
+    <div className="rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2 shadow-[0_4px_12px_rgba(15,23,42,0.08)]">
+      <p className="text-[11px] font-medium text-[#64748B]">{label}</p>
+      <p className="mt-0.5 text-[13px] font-semibold text-[#0F172A] tabular-nums">
+        {Number(payload[0].value).toLocaleString('en-IN')} orders
+      </p>
+    </div>
+  );
+}
+
 function DonutTooltip({ active, payload, suffix = '' }) {
   if (!active || !payload?.length) return null;
 
@@ -97,29 +97,7 @@ function DonutTooltip({ active, payload, suffix = '' }) {
   );
 }
 
-function OrdersTooltip({ active, payload, label }) {
-  if (!active || !payload?.length) return null;
-
-  return (
-    <div className="rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2 shadow-[0_4px_12px_rgba(15,23,42,0.08)]">
-      <p className="text-[11px] font-medium text-[#64748B]">{label}</p>
-      <p className="mt-0.5 text-[13px] font-semibold text-[#0F172A] tabular-nums">
-        {Number(payload[0].value).toLocaleString('en-IN')} orders
-      </p>
-    </div>
-  );
-}
-
-const fallbackQueryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 60 * 1000,
-      refetchOnWindowFocus: false,
-    },
-  },
-});
-
-function DashboardContent() {
+export default function Dashboard() {
   const [dateRange, setDateRange] = useState('month');
   const [filterOpen, setFilterOpen] = useState(false);
   const filterRef = useRef(null);
@@ -128,9 +106,34 @@ function DashboardContent() {
     DATE_RANGE_OPTIONS.find((opt) => opt.value === dateRange) ||
     DATE_RANGE_OPTIONS[2];
 
-  const { data, isLoading } = useQuery({
-    queryKey: ['dashboardStats', dateRange],
-    queryFn: () => getDashboardStats(dateRange),
+  const { data: stats, isLoading: isOverviewLoading } = useQuery({
+    queryKey: ['dashboard', 'overview', dateRange],
+    queryFn: () => getOverviewStats(dateRange),
+    placeholderData: keepPreviousData,
+  });
+
+  const { data: ordersOverTime = [], isLoading: isOrdersChartLoading } =
+    useQuery({
+      queryKey: ['dashboard', 'ordersChart', dateRange],
+      queryFn: () => getOrdersChartData(dateRange),
+      placeholderData: keepPreviousData,
+    });
+
+  const { data: merchantsData = [], isLoading: isMerchantsLoading } = useQuery({
+    queryKey: ['dashboard', 'merchantChart', dateRange],
+    queryFn: () => getMerchantChartData(dateRange),
+    placeholderData: keepPreviousData,
+  });
+
+  const { data: recentOrders = [] } = useQuery({
+    queryKey: ['dashboard', 'recentOrders'],
+    queryFn: () => getRecentOrders(6),
+    placeholderData: keepPreviousData,
+  });
+
+  const { data: insightsData, isLoading: isInsightsLoading } = useQuery({
+    queryKey: ['dashboard', 'settlements', dateRange],
+    queryFn: () => getSettlementAndInsights(dateRange),
     placeholderData: keepPreviousData,
   });
 
@@ -155,22 +158,19 @@ function DashboardContent() {
     };
   }, []);
 
-  const stats = data?.stats;
-  const ordersOverTime = data?.ordersOverTime || [];
-  const topMerchants = (data?.topMerchants || []).slice(0, 5);
+  const topMerchants = merchantsData.slice(0, 5);
   const maxMerchantSales = Math.max(
     ...topMerchants.map((merchant) => merchant.sales || 0),
     1
   );
-  const lenderMix = data?.lenderMix || LENDER_FINANCING_MIX;
-  const orderStatus = data?.orderStatus || [];
+  const lenderMix = insightsData?.lenderMix || [];
+  const orderStatus = insightsData?.orderStatus || [];
   const totalOrdersCount =
     stats?.totalOrders?.value ??
     orderStatus
       .reduce((acc, item) => acc + (item.count || 0), 0)
       .toLocaleString('en-IN');
-  const recentOrders = data?.recentOrders || RECENT_ORDERS_MOCK;
-  const settlementOverview = data?.settlementOverview;
+  const settlementOverview = insightsData?.settlementOverview;
 
   return (
     <div className="space-y-6">
@@ -239,7 +239,7 @@ function DashboardContent() {
         </div>
       </div>
 
-      {/* Step 2: 4 Overview KPI Stat Cards */}
+      {/* Overview KPI Stat Cards */}
       <section aria-label="Overview KPI metrics">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {KPI_CARD_CONFIG.map((card) => {
@@ -260,7 +260,7 @@ function DashboardContent() {
                   </div>
                 </div>
 
-                {isLoading && !stats ? (
+                {isOverviewLoading && !stats ? (
                   <div className="mt-3 space-y-2.5 animate-pulse">
                     <div className="h-7 w-24 rounded bg-[#F1F5F9]" />
                     <div className="h-4 w-36 rounded bg-[#F1F5F9]" />
@@ -286,12 +286,12 @@ function DashboardContent() {
         </div>
       </section>
 
-      {/* Step 3: Middle Charts Row */}
+      {/* Middle Charts Row */}
       <section
         aria-label="Orders trend and top merchants"
         className="grid grid-cols-1 gap-6 lg:grid-cols-3"
       >
-        {/* Left (2 cols): Orders Over Time Area Chart */}
+        {/* Orders Over Time Area Chart */}
         <div className="rounded-[10px] border border-[#E2E8F0] bg-[#FFFFFF] p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] lg:col-span-2">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -309,7 +309,7 @@ function DashboardContent() {
           </div>
 
           <div className="mt-5 h-[260px] w-full">
-            {isLoading && !ordersOverTime.length ? (
+            {isOrdersChartLoading && !ordersOverTime.length ? (
               <div className="h-full w-full animate-pulse rounded-lg bg-[#F1F5F9]" />
             ) : (
               <ResponsiveContainer width="100%" height="100%">
@@ -378,7 +378,7 @@ function DashboardContent() {
           </div>
         </div>
 
-        {/* Right (1 col): Top Merchants by Sales */}
+        {/* Top Merchants by Sales */}
         <div className="rounded-[10px] border border-[#E2E8F0] bg-[#FFFFFF] p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
           <div>
             <h2 className="text-[16px] leading-[22px] font-semibold tracking-[-0.01em] text-[#0F172A]">
@@ -390,7 +390,7 @@ function DashboardContent() {
           </div>
 
           <div className="mt-6 space-y-5">
-            {isLoading && !topMerchants.length
+            {isMerchantsLoading && !topMerchants.length
               ? Array.from({ length: 5 }).map((_, index) => (
                   <div key={index} className="space-y-2 animate-pulse">
                     <div className="flex justify-between">
@@ -434,7 +434,7 @@ function DashboardContent() {
         </div>
       </section>
 
-      {/* Middle-Bottom 2-Column Insights Row */}
+      {/* Financing Insights Donut Charts */}
       <section aria-label="Financing insights" className="space-y-4">
         <h2 className="text-[18px] font-semibold tracking-[-0.015em] text-[#0F172A]">
           Financing Insights
@@ -452,60 +452,66 @@ function DashboardContent() {
             </div>
 
             <div className="mt-6 flex flex-col items-center gap-6 sm:flex-row">
-              <div className="relative h-[176px] w-[176px] shrink-0">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={lenderMix}
-                      dataKey="value"
-                      nameKey="name"
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={52}
-                      outerRadius={75}
-                      paddingAngle={0}
-                      stroke="none"
-                      startAngle={90}
-                      endAngle={-270}
-                    >
-                      {lenderMix.map((entry) => (
-                        <Cell key={entry.name} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip content={<DonutTooltip suffix="%" />} />
-                  </PieChart>
-                </ResponsiveContainer>
-                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-[18px] leading-tight font-bold text-[#0F172A] tabular-nums">
-                    100%
-                  </span>
-                  <span className="text-[11px] font-medium text-[#64748B]">
-                    Lender Share
-                  </span>
-                </div>
-              </div>
-
-              <div className="w-full flex-1 space-y-3">
-                {lenderMix.map((item) => (
-                  <div
-                    key={item.name}
-                    className="flex items-center justify-between gap-3 text-[13px]"
-                  >
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span
-                        className="h-2.5 w-2.5 shrink-0 rounded-full"
-                        style={{ backgroundColor: item.color }}
-                      />
-                      <span className="truncate font-medium text-[#334155]">
-                        {item.name}
+              {isInsightsLoading && !lenderMix.length ? (
+                <div className="h-[176px] w-full animate-pulse rounded-lg bg-[#F1F5F9]" />
+              ) : (
+                <>
+                  <div className="relative h-[176px] w-[176px] shrink-0">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={lenderMix}
+                          dataKey="value"
+                          nameKey="name"
+                          cx="50%"
+                          cy="50%"
+                          innerRadius={52}
+                          outerRadius={75}
+                          paddingAngle={0}
+                          stroke="none"
+                          startAngle={90}
+                          endAngle={-270}
+                        >
+                          {lenderMix.map((entry) => (
+                            <Cell key={entry.name} fill={entry.color} />
+                          ))}
+                        </Pie>
+                        <Tooltip content={<DonutTooltip suffix="%" />} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                    <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                      <span className="text-[18px] leading-tight font-bold text-[#0F172A] tabular-nums">
+                        100%
+                      </span>
+                      <span className="text-[11px] font-medium text-[#64748B]">
+                        Lender Share
                       </span>
                     </div>
-                    <span className="shrink-0 font-semibold text-[#0F172A] tabular-nums">
-                      {item.value}%
-                    </span>
                   </div>
-                ))}
-              </div>
+
+                  <div className="w-full flex-1 space-y-3">
+                    {lenderMix.map((item) => (
+                      <div
+                        key={item.name}
+                        className="flex items-center justify-between gap-3 text-[13px]"
+                      >
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span
+                            className="h-2.5 w-2.5 shrink-0 rounded-full"
+                            style={{ backgroundColor: item.color }}
+                          />
+                          <span className="truncate font-medium text-[#334155]">
+                            {item.name}
+                          </span>
+                        </div>
+                        <span className="shrink-0 font-semibold text-[#0F172A] tabular-nums">
+                          {item.value}%
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
           </div>
 
@@ -521,7 +527,7 @@ function DashboardContent() {
             </div>
 
             <div className="mt-6 flex flex-col items-center gap-6 sm:flex-row">
-              {isLoading && !orderStatus.length ? (
+              {isInsightsLoading && !orderStatus.length ? (
                 <div className="h-[176px] w-full animate-pulse rounded-lg bg-[#F1F5F9]" />
               ) : (
                 <>
@@ -591,7 +597,7 @@ function DashboardContent() {
         </div>
       </section>
 
-      {/* Step 4: Recent Orders Table & Merchant Settlement Overview */}
+      {/* Recent Orders Table & Merchant Settlement Overview */}
       <section
         aria-label="Recent orders and settlement overview"
         className="space-y-6"
@@ -733,19 +739,5 @@ function DashboardContent() {
         </div>
       </section>
     </div>
-  );
-}
-
-export default function Dashboard() {
-  const existingClient = useContext(QueryClientContext);
-
-  if (existingClient) {
-    return <DashboardContent />;
-  }
-
-  return (
-    <QueryClientProvider client={fallbackQueryClient}>
-      <DashboardContent />
-    </QueryClientProvider>
   );
 }
