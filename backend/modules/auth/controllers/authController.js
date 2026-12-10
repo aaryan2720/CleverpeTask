@@ -30,9 +30,9 @@ const login = async (req, res) => {
         }).select('+passwordHash');
 
         if (!user) {
-            return res.status(401).json({
+            return res.status(404).json({
                 success: false,
-                message: 'Invalid email or password'
+                message: 'user not found'
             });
         }
 
@@ -84,8 +84,8 @@ const login = async (req, res) => {
 };
 
 // POST /api/auth/logout
-const logout = (req, res) => {
-    res.clearCookie(COOKIE_NAME, {
+const logout = async (req, res) => {
+    await res.clearCookie(COOKIE_NAME, {
         httpOnly: true,
         secure: process.env.COOKIE_SECURE === 'true',
         sameSite: process.env.COOKIE_SAME_SITE || 'lax',
