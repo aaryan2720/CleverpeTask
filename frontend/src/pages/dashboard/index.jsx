@@ -1,4 +1,5 @@
 import { useContext, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   keepPreviousData,
   QueryClient,
@@ -7,6 +8,7 @@ import {
   useQuery,
 } from '@tanstack/react-query';
 import {
+  ArrowRight,
   Calendar,
   Check,
   ChevronDown,
@@ -19,12 +21,18 @@ import {
   Area,
   AreaChart,
   CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
-import { getDashboardStats } from './service/dashboardService';
+import {
+  getDashboardStats,
+  RECENT_ORDERS_MOCK,
+} from './service/dashboardService';
 
 const DATE_RANGE_OPTIONS = [
   { value: 'today', label: 'Today' },
@@ -46,6 +54,40 @@ const MERCHANT_BAR_COLORS = [
   '#60A5FA',
   '#93C5FD',
 ];
+
+const ORDER_STATUS_STYLES = {
+  Completed: {
+    pill: 'bg-[#DCFCE7] text-[#166534]',
+    dot: 'bg-[#15803D]',
+  },
+  Processing: {
+    pill: 'bg-[#DBEAFE] text-[#1E40AF]',
+    dot: 'bg-[#1D4ED8]',
+  },
+  Pending: {
+    pill: 'bg-[#FEF3C7] text-[#92400E]',
+    dot: 'bg-[#B45309]',
+  },
+  Cancelled: {
+    pill: 'bg-[#FEE2E2] text-[#991B1B]',
+    dot: 'bg-[#B91C1C]',
+  },
+};
+
+function DonutTooltip({ active, payload, suffix = '' }) {
+  if (!active || !payload?.length) return null;
+
+  const entry = payload[0];
+  return (
+    <div className="rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2 shadow-[0_4px_12px_rgba(15,23,42,0.08)]">
+      <p className="text-[11px] font-medium text-[#64748B]">{entry.name}</p>
+      <p className="mt-0.5 text-[13px] font-semibold text-[#0F172A] tabular-nums">
+        {Number(entry.value).toLocaleString('en-IN')}
+        {suffix}
+      </p>
+    </div>
+  );
+}
 
 function OrdersTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
@@ -112,6 +154,14 @@ function DashboardContent() {
     ...topMerchants.map((merchant) => merchant.sales || 0),
     1
   );
+  const orderStatus = data?.orderStatus || [];
+  const totalOrdersCount =
+    stats?.totalOrders?.value ??
+    orderStatus
+      .reduce((acc, item) => acc + (item.count || 0), 0)
+      .toLocaleString('en-IN');
+  const recentOrders = data?.recentOrders || RECENT_ORDERS_MOCK;
+  const settlementOverview = data?.settlementOverview;
 
   return (
     <div className="space-y-6">
@@ -375,53 +425,239 @@ function DashboardContent() {
         </div>
       </section>
 
-      {/* Placeholder 3: Financing Insights */}
-      <section aria-label="Financing insights placeholder" className="space-y-4">
+      {/* Step 4: Middle-Bottom 2-Column Insights Row */}
+      <section aria-label="Order status insights" className="space-y-4">
         <h2 className="text-[18px] font-semibold tracking-[-0.015em] text-[#0F172A]">
-          Financing Insights
+          Insights
         </h2>
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="flex h-60 flex-col justify-between rounded-[10px] border border-dashed border-[#E2E8F0] bg-[#FFFFFF] p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-            <span className="text-[15px] font-semibold text-[#0F172A]">
-              Financing Product Mix
-            </span>
-            <div className="flex flex-1 items-center justify-center text-xs text-[#94A3B8]">
-              Donut chart placeholder ({selectedOption.label})
-            </div>
-          </div>
+          {/* Left Card: Blank space reserved for upcoming metric */}
+          <div
+            aria-label="Reserved metric space"
+            className="min-h-[260px] rounded-[10px] border border-dashed border-[#E2E8F0] bg-[#FFFFFF]/60"
+          />
 
-          <div className="flex h-60 flex-col justify-between rounded-[10px] border border-dashed border-[#E2E8F0] bg-[#FFFFFF] p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-            <span className="text-[15px] font-semibold text-[#0F172A]">
-              Order Status Distribution
-            </span>
-            <div className="flex flex-1 items-center justify-center text-xs text-[#94A3B8]">
-              Status distribution placeholder ({selectedOption.label})
+          {/* Right Card: Order Status Distribution */}
+          <div className="rounded-[10px] border border-[#E2E8F0] bg-[#FFFFFF] p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+            <div>
+              <h3 className="text-[16px] leading-[22px] font-semibold tracking-[-0.01em] text-[#0F172A]">
+                Order Status Distribution
+              </h3>
+              <p className="mt-1 text-[13px] text-[#64748B]">
+                Distribution of orders by current order status
+              </p>
+            </div>
+
+            <div className="mt-6 flex flex-col items-center gap-6 sm:flex-row">
+              {isLoading && !orderStatus.length ? (
+                <div className="h-[176px] w-full animate-pulse rounded-lg bg-[#F1F5F9]" />
+              ) : (
+                <>
+                  <div className="relative h-[176px] w-[176px] shrink-0">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={orderStatus}
+                          dataKey="count"
+                          nameKey="name"
+                          cx="50%"
+                          cy="50%"
+                          innerRadius={52}
+                          outerRadius={75}
+                          paddingAngle={2}
+                          stroke="none"
+                          startAngle={90}
+                          endAngle={-270}
+                        >
+                          {orderStatus.map((entry) => (
+                            <Cell key={entry.name} fill={entry.color} />
+                          ))}
+                        </Pie>
+                        <Tooltip content={<DonutTooltip suffix=" orders" />} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                    <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                      <span className="text-[18px] leading-tight font-bold text-[#0F172A] tabular-nums">
+                        {totalOrdersCount}
+                      </span>
+                      <span className="text-[11px] font-medium text-[#64748B]">
+                        Orders
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="w-full flex-1 space-y-3.5">
+                    {orderStatus.map((item) => (
+                      <div
+                        key={item.name}
+                        className="flex items-center justify-between gap-3 text-[13px]"
+                      >
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span
+                            className="h-2.5 w-2.5 shrink-0 rounded-full"
+                            style={{ backgroundColor: item.color }}
+                          />
+                          <span className="truncate font-medium text-[#334155]">
+                            {item.name}
+                          </span>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-3 tabular-nums">
+                          <span className="font-medium text-[#64748B]">
+                            {Number(item.count || 0).toLocaleString('en-IN')}
+                          </span>
+                          <span className="w-11 text-right font-semibold text-[#0F172A]">
+                            {item.pct}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Placeholder 4: Recent Orders Table & Settlement Overview */}
+      {/* Step 4: Recent Orders Table & Merchant Settlement Overview */}
       <section
-        aria-label="Recent orders and settlements placeholder"
+        aria-label="Recent orders and settlement overview"
         className="space-y-6"
       >
-        <div className="flex h-56 flex-col justify-between rounded-[10px] border border-dashed border-[#E2E8F0] bg-[#FFFFFF] p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-          <span className="text-[16px] font-semibold text-[#0F172A]">
-            Recent Orders
-          </span>
-          <div className="flex flex-1 items-center justify-center text-xs text-[#94A3B8]">
-            Recent orders table placeholder ({selectedOption.label})
+        {/* Recent Orders Card */}
+        <div className="overflow-hidden rounded-[10px] border border-[#E2E8F0] bg-[#FFFFFF] shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-5">
+            <div>
+              <h2 className="text-[16px] leading-[22px] font-semibold tracking-[-0.01em] text-[#0F172A]">
+                Recent Orders
+              </h2>
+              <p className="mt-1 text-[13px] text-[#64748B]">
+                Latest financing transactions across CleverPe merchants
+              </p>
+            </div>
+            <Link
+              to="/orders"
+              className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#1D4ED8] transition duration-150 ease-out hover:text-[#0037B0]"
+            >
+              <span>View All</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px] border-collapse text-left">
+              <thead>
+                <tr className="border-y border-[#E2E8F0] bg-[#F8FAFC]">
+                  <th className="px-6 py-3 text-[11px] font-semibold tracking-[0.04em] text-[#64748B] uppercase">
+                    Order ID
+                  </th>
+                  <th className="px-6 py-3 text-[11px] font-semibold tracking-[0.04em] text-[#64748B] uppercase">
+                    Customer
+                  </th>
+                  <th className="px-6 py-3 text-[11px] font-semibold tracking-[0.04em] text-[#64748B] uppercase">
+                    Merchant
+                  </th>
+                  <th className="px-6 py-3 text-[11px] font-semibold tracking-[0.04em] text-[#64748B] uppercase">
+                    Order Date
+                  </th>
+                  <th className="px-6 py-3 text-right text-[11px] font-semibold tracking-[0.04em] text-[#64748B] uppercase">
+                    Order Amount
+                  </th>
+                  <th className="px-6 py-3 text-right text-[11px] font-semibold tracking-[0.04em] text-[#64748B] uppercase">
+                    Status
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E2E8F0]">
+                {recentOrders.map((order) => {
+                  const statusStyle = ORDER_STATUS_STYLES[order.status] || {
+                    pill: 'bg-[#F1F5F9] text-[#334155]',
+                    dot: 'bg-[#64748B]',
+                  };
+
+                  return (
+                    <tr
+                      key={order.id}
+                      className="transition duration-150 ease-out hover:bg-[#F8FAFC]"
+                    >
+                      <td className="px-6 py-3.5 font-mono text-[13px] font-medium text-[#1D4ED8] whitespace-nowrap">
+                        {order.id}
+                      </td>
+                      <td className="px-6 py-3.5 text-[13px] font-medium text-[#0F172A] whitespace-nowrap">
+                        {order.customer}
+                      </td>
+                      <td className="px-6 py-3.5 text-[13px] text-[#475569] whitespace-nowrap">
+                        {order.merchant}
+                      </td>
+                      <td className="px-6 py-3.5 text-[13px] text-[#64748B] tabular-nums whitespace-nowrap">
+                        {order.date}
+                      </td>
+                      <td className="px-6 py-3.5 text-right text-[13px] font-semibold text-[#0F172A] tabular-nums whitespace-nowrap">
+                        {order.amount}
+                      </td>
+                      <td className="px-6 py-3.5 text-right whitespace-nowrap">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium ${statusStyle.pill}`}
+                        >
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${statusStyle.dot}`}
+                          />
+                          <span>{order.status}</span>
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         </div>
 
-        <div className="flex h-28 flex-col justify-between rounded-[10px] border border-dashed border-[#E2E8F0] bg-[#FFFFFF] p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-          <span className="text-[14px] font-semibold text-[#0F172A]">
-            Merchant Settlement Overview
-          </span>
-          <span className="text-xs text-[#94A3B8]">
-            Settlement summary placeholder ({selectedOption.label})
-          </span>
+        {/* Merchant Settlement Overview Card */}
+        <div className="rounded-[10px] border border-[#E2E8F0] bg-[#FFFFFF] p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-[14px] leading-[20px] font-semibold text-[#0F172A]">
+              Merchant Settlement Overview
+            </h2>
+            <span className="text-xs font-medium text-[#64748B]">
+              {selectedOption.label}
+            </span>
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-6 border-t border-[#E2E8F0] pt-4 lg:grid-cols-4">
+            <div>
+              <p className="text-xs font-medium text-[#64748B]">
+                Pending Settlements
+              </p>
+              <p className="mt-1 text-[18px] font-bold tracking-[-0.01em] text-[#0F172A] tabular-nums">
+                {settlementOverview?.pendingSettlement ?? '—'}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs font-medium text-[#64748B]">
+                Completed Settlements
+              </p>
+              <p className="mt-1 text-[18px] font-bold tracking-[-0.01em] text-[#0F172A] tabular-nums">
+                {settlementOverview?.completedSettlements ?? '—'}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs font-medium text-[#64748B]">
+                Active Merchants
+              </p>
+              <p className="mt-1 text-[18px] font-bold tracking-[-0.01em] text-[#0F172A] tabular-nums">
+                {settlementOverview?.settledMerchants ?? '—'}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs font-medium text-[#64748B]">
+                New Customers
+              </p>
+              <p className="mt-1 text-[18px] font-bold tracking-[-0.01em] text-[#0F172A] tabular-nums">
+                {settlementOverview?.totalTransactions ?? '—'}
+              </p>
+            </div>
+          </div>
         </div>
       </section>
     </div>
