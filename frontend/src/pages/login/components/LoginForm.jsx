@@ -48,7 +48,7 @@ export default function LoginForm() {
       <div className="mb-8 flex items-center gap-3 lg:hidden">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1D4ED8]">
           <span className="text-[18px] font-bold tracking-tight text-white">
-            C
+            
           </span>
         </div>
         <span className="text-[18px] font-semibold tracking-tight text-[#0F172A]">
