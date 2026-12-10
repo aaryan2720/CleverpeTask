@@ -1,5 +1,4 @@
 import SettlementFlowGraphic from './SettlementFlowGraphic';
-import { Zap } from 'lucide-react';
 
 
 export default function LoginBrandPanel() {
