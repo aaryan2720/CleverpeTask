@@ -25,17 +25,17 @@ const MOCK_DASHBOARD_DATA = {
       { name: 'Lenskart India', sales: 13000, display: '₹13K' },
     ],
     productMix: [
-      { name: 'No Cost EMI', value: 44, color: '#2563EB' },
-      { name: 'Buy Now Pay Later (BNPL)', value: 28, color: '#3B82F6' },
-      { name: 'Insurance Financing', value: 13, color: '#60A5FA' },
-      { name: 'EV Financing', value: 10, color: '#93C5FD' },
-      { name: 'Healthcare Financing', value: 5, color: '#BFDBFE' },
+      { name: 'No Cost EMI', value: 44, color: '#1E40AF' },
+      { name: 'Buy Now Pay Later (BNPL)', value: 28, color: '#2563EB' },
+      { name: 'Insurance Financing', value: 13, color: '#3B82F6' },
+      { name: 'EV Financing', value: 10, color: '#60A5FA' },
+      { name: 'Healthcare Financing', value: 5, color: '#93C5FD' },
     ],
     orderStatus: [
-      { name: 'Completed', count: 365, pct: '75.7%', color: '#16A34A' },
-      { name: 'Processing', count: 72, pct: '14.9%', color: '#2563EB' },
-      { name: 'Pending', count: 29, pct: '6.0%', color: '#F59E0B' },
-      { name: 'Cancelled', count: 16, pct: '3.4%', color: '#EF4444' },
+      { name: 'Completed', count: 365, pct: '75.7%', color: '#15803D' },
+      { name: 'Processing', count: 72, pct: '14.9%', color: '#1D4ED8' },
+      { name: 'Pending', count: 29, pct: '6.0%', color: '#B45309' },
+      { name: 'Cancelled', count: 16, pct: '3.4%', color: '#B91C1C' },
     ],
     settlementOverview: {
       pendingSettlement: '₹1.12L',
@@ -68,17 +68,17 @@ const MOCK_DASHBOARD_DATA = {
       { name: 'Lenskart India', sales: 130000, display: '₹1.3L' },
     ],
     productMix: [
-      { name: 'No Cost EMI', value: 42, color: '#2563EB' },
-      { name: 'Buy Now Pay Later (BNPL)', value: 30, color: '#3B82F6' },
-      { name: 'Insurance Financing', value: 13, color: '#60A5FA' },
-      { name: 'EV Financing', value: 10, color: '#93C5FD' },
-      { name: 'Healthcare Financing', value: 5, color: '#BFDBFE' },
+      { name: 'No Cost EMI', value: 42, color: '#1E40AF' },
+      { name: 'Buy Now Pay Later (BNPL)', value: 30, color: '#2563EB' },
+      { name: 'Insurance Financing', value: 13, color: '#3B82F6' },
+      { name: 'EV Financing', value: 10, color: '#60A5FA' },
+      { name: 'Healthcare Financing', value: 5, color: '#93C5FD' },
     ],
     orderStatus: [
-      { name: 'Completed', count: 2380, pct: '75.8%', color: '#16A34A' },
-      { name: 'Processing', count: 470, pct: '15.0%', color: '#2563EB' },
-      { name: 'Pending', count: 185, pct: '5.9%', color: '#F59E0B' },
-      { name: 'Cancelled', count: 105, pct: '3.3%', color: '#EF4444' },
+      { name: 'Completed', count: 2380, pct: '75.8%', color: '#15803D' },
+      { name: 'Processing', count: 470, pct: '15.0%', color: '#1D4ED8' },
+      { name: 'Pending', count: 185, pct: '5.9%', color: '#B45309' },
+      { name: 'Cancelled', count: 105, pct: '3.3%', color: '#B91C1C' },
     ],
     settlementOverview: {
       pendingSettlement: '₹2.85L',
@@ -90,38 +90,38 @@ const MOCK_DASHBOARD_DATA = {
   month: {
     stats: {
       totalOrders: { value: '12,840', change: '+12.4%' },
-      totalOrderValue: { value: '₹48.6L', change: '+16.2%' },
-      totalMerchants: { value: '328', change: '+8.1%' },
+      totalOrderValue: { value: '₹48.6L', change: '+18.2%' },
+      totalMerchants: { value: '328', change: '+6.5%' },
       totalCustomers: { value: '18,250', change: '+14.8%' },
     },
     ordersOverTime: [
-      { label: 'Dec 01', orders: 1450 },
-      { label: 'Dec 05', orders: 1780 },
-      { label: 'Dec 10', orders: 1620 },
-      { label: 'Dec 15', orders: 2150 },
-      { label: 'Dec 20', orders: 2490 },
-      { label: 'Dec 25', orders: 2080 },
-      { label: 'Dec 30', orders: 2420 },
+      { label: 'Nov 10', orders: 1450 },
+      { label: 'Nov 15', orders: 1780 },
+      { label: 'Nov 20', orders: 1620 },
+      { label: 'Nov 25', orders: 2050 },
+      { label: 'Nov 30', orders: 2290 },
+      { label: 'Dec 04', orders: 1980 },
+      { label: 'Dec 08', orders: 2240 },
     ],
     topMerchants: [
-      { name: 'Croma Electronics', sales: 1420000, display: '₹14.2L' },
-      { name: 'Ather Energy', sales: 1180000, display: '₹11.8L' },
-      { name: 'Apollo Pharmacy', sales: 840000, display: '₹8.4L' },
+      { name: 'Croma Electronics', sales: 1280000, display: '₹12.8L' },
+      { name: 'Ather Energy', sales: 1040000, display: '₹10.4L' },
+      { name: 'Apollo Pharmacy', sales: 860000, display: '₹8.6L' },
       { name: 'Urban Ladder', sales: 690000, display: '₹6.9L' },
-      { name: 'Lenskart India', sales: 430000, display: '₹4.3L' },
+      { name: 'Lenskart India', sales: 480000, display: '₹4.8L' },
     ],
     productMix: [
-      { name: 'No Cost EMI', value: 44, color: '#2563EB' },
-      { name: 'Buy Now Pay Later (BNPL)', value: 28, color: '#3B82F6' },
-      { name: 'Insurance Financing', value: 13, color: '#60A5FA' },
-      { name: 'EV Financing', value: 10, color: '#93C5FD' },
-      { name: 'Healthcare Financing', value: 5, color: '#BFDBFE' },
+      { name: 'No Cost EMI', value: 38, color: '#1E40AF' },
+      { name: 'Buy Now Pay Later (BNPL)', value: 28, color: '#2563EB' },
+      { name: 'Insurance Financing', value: 14, color: '#3B82F6' },
+      { name: 'EV Financing', value: 12, color: '#60A5FA' },
+      { name: 'Healthcare Financing', value: 8, color: '#93C5FD' },
     ],
     orderStatus: [
-      { name: 'Completed', count: 9720, pct: '75.7%', color: '#16A34A' },
-      { name: 'Processing', count: 1920, pct: '14.9%', color: '#2563EB' },
-      { name: 'Pending', count: 760, pct: '5.9%', color: '#F59E0B' },
-      { name: 'Cancelled', count: 440, pct: '3.5%', color: '#EF4444' },
+      { name: 'Completed', count: 9528, pct: '74.2%', color: '#15803D' },
+      { name: 'Processing', count: 1862, pct: '14.5%', color: '#1D4ED8' },
+      { name: 'Pending', count: 1001, pct: '7.8%', color: '#B45309' },
+      { name: 'Cancelled', count: 449, pct: '3.5%', color: '#B91C1C' },
     ],
     settlementOverview: {
       pendingSettlement: '₹6.42L',
@@ -133,19 +133,75 @@ const MOCK_DASHBOARD_DATA = {
 };
 
 export const RECENT_ORDERS_MOCK = [
-  { id: 'ORD-98432', customer: 'Aarav Sharma', merchant: 'Croma Electronics', date: 'Dec 30, 2026', amount: '₹42,990', status: 'Completed' },
-  { id: 'ORD-98431', customer: 'Priya Nair', merchant: 'Apollo Pharmacy', date: 'Dec 30, 2026', amount: '₹18,450', status: 'Processing' },
-  { id: 'ORD-98430', customer: 'Vikramaditya Rao', merchant: 'Ather Energy', date: 'Dec 29, 2026', amount: '₹1,12,000', status: 'Pending' },
-  { id: 'ORD-98429', customer: 'Sneha Kulkarni', merchant: 'Urban Ladder', date: 'Dec 29, 2026', amount: '₹31,200', status: 'Completed' },
-  { id: 'ORD-98428', customer: 'Kabir Malhotra', merchant: 'Lenskart India', date: 'Dec 28, 2026', amount: '₹7,800', status: 'Cancelled' },
-  { id: 'ORD-98427', customer: 'Ananya Deshmukh', merchant: 'PolicyBazaar Partner', date: 'Dec 28, 2026', amount: '₹24,600', status: 'Completed' },
+  {
+    id: '#CP-89421',
+    customer: 'Aarav Sharma',
+    merchant: 'Croma Electronics',
+    date: 'Dec 08, 2026',
+    amount: '₹42,990',
+    status: 'Completed',
+  },
+  {
+    id: '#CP-89420',
+    customer: 'Priya Nair',
+    merchant: 'Apollo Pharmacy',
+    date: 'Dec 08, 2026',
+    amount: '₹18,450',
+    status: 'Processing',
+  },
+  {
+    id: '#CP-89419',
+    customer: 'Vikramaditya Rao',
+    merchant: 'Ather Energy',
+    date: 'Dec 07, 2026',
+    amount: '₹1,14,000',
+    status: 'Pending',
+  },
+  {
+    id: '#CP-89418',
+    customer: 'Sneha Kulkarni',
+    merchant: 'Urban Ladder',
+    date: 'Dec 07, 2026',
+    amount: '₹31,200',
+    status: 'Completed',
+  },
+  {
+    id: '#CP-89417',
+    customer: 'Kabir Malhotra',
+    merchant: 'Lenskart India',
+    date: 'Dec 06, 2026',
+    amount: '₹7,800',
+    status: 'Cancelled',
+  },
+  {
+    id: '#CP-89416',
+    customer: 'Ananya Deshmukh',
+    merchant: 'PolicyBazaar Partner',
+    date: 'Dec 06, 2026',
+    amount: '₹24,600',
+    status: 'Completed',
+  },
 ];
 
+function normalizeRange(range) {
+  const key = String(range || 'month').toLowerCase();
+  if (key === 'today') return 'today';
+  if (key === 'week' || key === 'this week') return 'week';
+  return 'month';
+}
+
 export const getDashboardStats = async (range = 'month') => {
+  const normalizedRange = normalizeRange(range);
   try {
-    const response = await axiosInstance.get(`/dashboard?range=${range}`);
-    return response.data;
+    const response = await axiosInstance.get(
+      `/dashboard?range=${normalizedRange}`
+    );
+    const payload = response.data?.data ?? response.data;
+    if (payload?.stats) {
+      return payload;
+    }
+    return MOCK_DASHBOARD_DATA[normalizedRange] || MOCK_DASHBOARD_DATA.month;
   } catch {
-    return MOCK_DASHBOARD_DATA[range] || MOCK_DASHBOARD_DATA.month;
+    return MOCK_DASHBOARD_DATA[normalizedRange] || MOCK_DASHBOARD_DATA.month;
   }
 };
