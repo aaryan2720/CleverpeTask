@@ -19,16 +19,22 @@ const OVERVIEW_MOCK = {
     totalMerchants: { value: '328', change: '+6.5%' },
     totalCustomers: { value: '18,250', change: '+14.8%' },
   },
+  custom: {
+    totalOrders: { value: '6,420', change: '+11.3%' },
+    totalOrderValue: { value: '₹24.8L', change: '+15.4%' },
+    totalMerchants: { value: '328', change: '+5.1%' },
+    totalCustomers: { value: '18,250', change: '+11.9%' },
+  },
 };
 
-export async function getOverviewStats(range = 'month') {
+export async function getOverviewStats(range = 'month', customDates = {}) {
   const key = OVERVIEW_MOCK[range] ? range : 'month';
   try {
-    const response = await axiosInstance.get(`/dashboard/overview?range=${key}`);
+    const response = await axiosInstance.get('/dashboard/overview', {
+      params: { range: key, ...customDates },
+    });
     const payload = response.data?.data ?? response.data;
-    if (payload?.totalOrders) {
-      return payload;
-    }
+    if (payload?.totalOrders) return payload;
     return OVERVIEW_MOCK[key];
   } catch {
     return OVERVIEW_MOCK[key];

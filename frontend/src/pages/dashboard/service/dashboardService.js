@@ -6,14 +6,14 @@ import { getSettlementAndInsights } from './settlementService';
 
 export { RECENT_ORDERS_MOCK };
 
-export async function getDashboardStats(range = 'month') {
+export async function getDashboardStats(range = 'month', customDates = {}) {
   const [stats, ordersOverTime, topMerchants, recentOrders, insights] =
     await Promise.all([
-      getOverviewStats(range),
-      getOrdersChartData(range),
-      getMerchantChartData(range),
-      getRecentOrders(6),
-      getSettlementAndInsights(range),
+      getOverviewStats(range, customDates),
+      getOrdersChartData(range, customDates),
+      getMerchantChartData(range, customDates),
+      getRecentOrders(6, range, customDates),
+      getSettlementAndInsights(range, customDates),
     ]);
 
   return {
