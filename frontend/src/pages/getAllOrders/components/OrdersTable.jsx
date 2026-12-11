@@ -1,0 +1,125 @@
+import { Link } from 'react-router-dom';
+import { Eye, Pencil, Trash2 } from 'lucide-react';
+import StatusBadge from '../../../components/StatusBadge';
+import { formatDisplayDate, formatINR } from '../utils/orderFormatters';
+
+export default function OrdersTable({ orders, totalCount, onDeleteClick, footer }) {
+  return (
+    <section className="overflow-hidden rounded-[12px] border border-[#e2e8f0] bg-white shadow-[0px_1px_2px_0px_#0000000d]">
+      {/* Table Header Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2e8f0] px-[24px] pt-[16px] pb-[17px]">
+        <div className="flex items-center gap-[8px]">
+          <h3 className="text-[16px] font-semibold leading-[24px] text-[#0f172a]">All Orders</h3>
+          <span className="inline-flex items-center rounded-full bg-[#eff6ff] px-[8px] py-[2px] text-[12px] font-medium leading-[16px] tracking-[0.12px] text-[#1d4ed8]">
+            {totalCount} records
+          </span>
+        </div>
+        <p className="text-[13px] font-normal leading-[18px] text-[#475569]">
+          Financing orders across merchants, customers, and lenders
+        </p>
+      </div>
+
+      {/* Table */}
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-left">
+          <thead>
+            <tr className="border-b border-[#e2e8f0] bg-[#f8fafc]">
+              <th className="px-[16px] py-[10px] text-[11px] font-semibold uppercase leading-[16px] tracking-[0.66px] text-[#475569]">
+                ORDER ID
+              </th>
+              <th className="px-[12px] py-[10px] text-[11px] font-semibold uppercase leading-[16px] tracking-[0.66px] text-[#475569]">
+                CUSTOMER
+              </th>
+              <th className="px-[12px] py-[10px] text-[11px] font-semibold uppercase leading-[16px] tracking-[0.66px] text-[#475569]">
+                MERCHANT
+              </th>
+              <th className="px-[12px] py-[10px] text-[11px] font-semibold uppercase leading-[16px] tracking-[0.66px] text-[#475569]">
+                LENDER
+              </th>
+              <th className="px-[12px] py-[10px] text-[11px] font-semibold uppercase leading-[16px] tracking-[0.66px] text-[#475569]">
+                ORDER DATE
+              </th>
+              <th className="px-[12px] py-[10px] text-right text-[11px] font-semibold uppercase leading-[16px] tracking-[0.66px] text-[#475569]">
+                ORDER AMOUNT
+              </th>
+              <th className="px-[12px] py-[10px] text-[11px] font-semibold uppercase leading-[16px] tracking-[0.66px] text-[#475569]">
+                ORDER STATUS
+              </th>
+              <th className="px-[16px] py-[10px] text-right text-[11px] font-semibold uppercase leading-[16px] tracking-[0.66px] text-[#475569]">
+                ACTIONS
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {orders.length === 0 ? (
+              <tr>
+                <td colSpan={8} className="px-[24px] py-[40px] text-center text-[14px] text-[#64748b]">
+                  No orders match your current filters.
+                </td>
+              </tr>
+            ) : (
+              orders.map((order) => (
+                <tr
+                  key={order.id}
+                  className="border-t border-[#f1f5f9] transition-colors hover:bg-[#f8fafc]/70"
+                >
+                  <td className="px-[16px] py-[20px] font-mono text-[13px] font-medium leading-[18px] text-[#1d4ed8] whitespace-nowrap">
+                    <Link to={`/orders/${order.id}`} className="hover:underline">
+                      #{order.orderId}
+                    </Link>
+                  </td>
+                  <td className="px-[12px] py-[20px] text-[14px] font-medium leading-[20px] text-[#0f172a] whitespace-nowrap">
+                    {order.customerName}
+                  </td>
+                  <td className="px-[12px] py-[20px] text-[13px] font-normal leading-[18px] text-[#475569] whitespace-nowrap">
+                    {order.merchantName}
+                  </td>
+                  <td className="px-[12px] py-[20px] text-[13px] font-normal leading-[18px] text-[#0f172a] whitespace-nowrap">
+                    {order.lenderName}
+                  </td>
+                  <td className="px-[12px] py-[20px] text-[13px] font-normal leading-[18px] text-[#475569] whitespace-nowrap">
+                    {formatDisplayDate(order.orderDate)}
+                  </td>
+                  <td className="px-[12px] py-[20px] text-right text-[14px] font-medium leading-[20px] text-[#0f172a] whitespace-nowrap">
+                    {formatINR(order.orderAmount)}
+                  </td>
+                  <td className="px-[12px] py-[20px] whitespace-nowrap">
+                    <StatusBadge status={order.orderStatus} />
+                  </td>
+                  <td className="px-[16px] py-[16px] text-right whitespace-nowrap">
+                    <div className="inline-flex items-center justify-end gap-[4px]">
+                      <Link
+                        to={`/orders/${order.id}`}
+                        title={`View details for ${order.orderId}`}
+                        className="rounded-[8px] p-[6px] text-[#475569] transition-colors hover:bg-[#f1f5f9] hover:text-[#1d4ed8]"
+                      >
+                        <Eye className="size-[18px]" strokeWidth={1.75} />
+                      </Link>
+                      <Link
+                        to={`/orders/${order.id}/edit`}
+                        title={`Edit order ${order.orderId}`}
+                        className="rounded-[8px] p-[6px] text-[#475569] transition-colors hover:bg-[#f1f5f9] hover:text-[#1d4ed8]"
+                      >
+                        <Pencil className="size-[18px]" strokeWidth={1.75} />
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteClick(order)}
+                        title={`Delete order ${order.orderId}`}
+                        className="rounded-[8px] p-[6px] text-[#475569] transition-colors hover:bg-[#fef2f2] hover:text-[#dc2626] cursor-pointer"
+                      >
+                        <Trash2 className="size-[18px]" strokeWidth={1.75} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {footer}
+    </section>
+  );
+}
