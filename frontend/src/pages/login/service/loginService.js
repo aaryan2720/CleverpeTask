@@ -38,7 +38,7 @@ export async function fetchCurrentUser() {
   const payload = response.data?.data ?? response.data;
   return payload?.user || null;
 }
-
+//could have been added to sidebar-service as its not used in this page
 export async function logoutAdmin() {
   try {
     await axiosInstance.post('/auth/logout');

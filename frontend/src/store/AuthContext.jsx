@@ -6,7 +6,7 @@ const TOKEN_KEY = 'cleverpe_token';
 const USER_KEY = 'cleverpe_user';
 
 const AuthContext = createContext(null);
-
+// i guess its not needed now as we are refering to session
 function readStoredAuth() {
   const localUser = localStorage.getItem(USER_KEY);
   const localToken = localStorage.getItem(TOKEN_KEY);
@@ -62,7 +62,7 @@ export function AuthProvider({ children }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, []);// need to update dependence array
 
   const login = useCallback((authData, rememberMe = true) => {
     const token = authData?.token || null;
