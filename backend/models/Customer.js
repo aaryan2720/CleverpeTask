@@ -64,6 +64,10 @@ const customerSchema = new mongoose.Schema({
         default: 'ACTIVE',
         required: true
     },
+    isDeleted: {
+    type: Boolean,
+    default: false
+},
 
     // Audit references
     createdBy: {
@@ -84,7 +88,7 @@ const customerSchema = new mongoose.Schema({
 
 // Indexes
 customerSchema.index({ email: 1 });
-
+customerSchema.index({ isDeleted: 1, createdAt: -1 });
 customerSchema.index({ city: 1 });
 
 // Create Customer Model
