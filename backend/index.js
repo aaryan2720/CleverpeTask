@@ -8,12 +8,7 @@ const cookieParser = require('cookie-parser');
 const merchantRoutes = require('./modules/merchant/routes/merchantRoutes');
 const customerRoutes = require('./modules/customer/routes/customerRoutes');
 const lenderRoutes = require('./modules/lender/routes/lenderRoutes');
-<<<<<<< HEAD
-const swaggerUi = require('swagger-ui-express');
-const swaggerSpec = require('./config/swagger');
-=======
 const dashboardRoutes = require('./modules/dashboard/routes/dashboardRoutes');
->>>>>>> origin/dev
 // Load environment variables
 dotenv.config();
 
