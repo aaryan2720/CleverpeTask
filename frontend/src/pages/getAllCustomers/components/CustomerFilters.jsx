@@ -3,16 +3,19 @@ import { CUSTOMER_CITIES } from '../service/customerService';
 
 const SORT_OPTIONS = [
   { value: 'newest', label: 'Date Joined (Newest)' },
-  { value: 'oldest', label: 'Oldest' },
-  { value: 'name_asc', label: 'Name A-Z' },
-  { value: 'most_orders', label: 'Most Orders' },
+  { value: 'oldest', label: 'Date Joined (Oldest)' },
+  { value: 'name', label: 'Customer Name' },
+  { value: 'totalOrder', label: 'Total Order' },
+  { value: 'totalOrderValue', label: 'Order Value' },
+
 ];
 
 const DATE_JOINED_OPTIONS = [
   { value: 'all', label: 'All Time' },
   { value: 'week', label: 'This Week' },
-  { value: 'month', label: 'This Month' },
-  { value: 'quarter', label: 'Last 3 Months' },
+  { value: 'month', label: 'Monthly' },
+  { value: 'quarter', label: 'Quarterly' },
+  { value: 'year', label: 'Yearly' },
 ];
 
 export default function CustomerFilters({
