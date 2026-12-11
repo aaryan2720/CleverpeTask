@@ -1,12 +1,19 @@
-import { ChevronLeft, ChevronRight, Eye, Pencil, Trash2, Users } from 'lucide-react';
-import { formatDisplayDate } from '../../../utils/dateUtils';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  Pencil,
+  Trash2,
+  Users,
+} from "lucide-react";
+import { formatDisplayDate } from "../../../utils/dateUtils";
 
-function getInitials(name = '') {
+function getInitials(name = "") {
   const parts = name.trim().split(/\s+/);
   if (parts.length >= 2) {
     return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
   }
-  return (name.slice(0, 2) || 'CU').toUpperCase();
+  return (name.slice(0, 2) || "CU").toUpperCase();
 }
 
 export default function CustomerTable({
@@ -113,12 +120,14 @@ export default function CustomerTable({
               </tr>
             ) : (
               customers.map((customer) => {
-                const isActive = customer.status === 'Active';
+                const isActive = customer.status === "Active";
                 return (
-                  <tr
-                    key={customer.customerId || customer._id}
-                    className="transition duration-150 ease-out hover:bg-[#F8FAFC]"
-                  >
+                <tr
+  key={customer.customerId || customer._id}
+  onClick={() => onView(customer)}
+  className="cursor-pointer transition duration-150 ease-out hover:bg-[#F8FAFC]"
+>
+
                     <td className="px-5 py-3.5 font-mono text-[13px] font-medium text-[#334155] whitespace-nowrap">
                       {customer.customerId}
                     </td>
@@ -134,7 +143,7 @@ export default function CustomerTable({
                         <span
                           title={customer.status}
                           className={`h-2 w-2 rounded-full ${
-                            isActive ? 'bg-[#15803D]' : 'bg-[#94A3B8]'
+                            isActive ? "bg-[#15803D]" : "bg-[#94A3B8]"
                           }`}
                         />
                       </div>
@@ -157,7 +166,10 @@ export default function CustomerTable({
                     </td>
 
                     <td className="px-5 py-3.5 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center justify-end gap-1">
+<div
+  onClick={(e) => e.stopPropagation()}
+  className="inline-flex items-center justify-end gap-1"
+>
                         <button
                           type="button"
                           onClick={() => onView(customer)}
@@ -198,11 +210,12 @@ export default function CustomerTable({
       {/* Pagination Footer */}
       <div className="flex flex-col items-center justify-between gap-3 border-t border-[#E2E8F0] px-5 py-3.5 sm:flex-row">
         <p className="text-xs text-[#64748B] tabular-nums">
-          Showing{' '}
+          Showing{" "}
           <span className="font-semibold text-[#0F172A]">
             {showingFrom}–{showingTo}
-          </span>{' '}
-          of <span className="font-semibold text-[#0F172A]">{totalEntries}</span>{' '}
+          </span>{" "}
+          of{" "}
+          <span className="font-semibold text-[#0F172A]">{totalEntries}</span>{" "}
           customers
         </p>
 
@@ -225,11 +238,11 @@ export default function CustomerTable({
                 key={pageNum}
                 type="button"
                 onClick={() => onPageChange(pageNum)}
-                aria-current={isCurrent ? 'page' : undefined}
+                aria-current={isCurrent ? "page" : undefined}
                 className={`h-8 min-w-[32px] cursor-pointer rounded-lg px-2.5 text-xs font-semibold tabular-nums transition duration-150 ease-out ${
                   isCurrent
-                    ? 'bg-[#1D4ED8] text-white'
-                    : 'border border-[#E2E8F0] bg-[#FFFFFF] text-[#334155] hover:bg-[#F8FAFC]'
+                    ? "bg-[#1D4ED8] text-white"
+                    : "border border-[#E2E8F0] bg-[#FFFFFF] text-[#334155] hover:bg-[#F8FAFC]"
                 }`}
               >
                 {pageNum}

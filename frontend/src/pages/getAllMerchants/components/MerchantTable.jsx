@@ -108,10 +108,12 @@ export default function MerchantTable({
               merchants.map((merchant) => {
                 const isActive = merchant.status === 'Active';
                 return (
-                  <tr
-                    key={merchant.merchantId || merchant._id}
-                    className="transition duration-150 ease-out hover:bg-[#F8FAFC]"
-                  >
+                 <tr
+  key={merchant.merchantId || merchant._id}
+  onClick={() => onView(merchant)}
+  className="cursor-pointer transition duration-150 ease-out hover:bg-[#F8FAFC]"
+>
+
                     <td className="px-3.5 py-3.5 font-mono text-[13px] font-medium text-[#1D4ED8] whitespace-nowrap">
                       {merchant.merchantId}
                     </td>
@@ -147,7 +149,10 @@ export default function MerchantTable({
                       </span>
                     </td>
                     <td className="px-3.5 py-3.5 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center justify-end gap-1">
+                   <div
+                   onClick={(e) => e.stopPropagation()}
+                  className="inline-flex items-center justify-end gap-0.5"
+                  >
                         <button
                           type="button"
                           onClick={() => onView(merchant)}

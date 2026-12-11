@@ -1,9 +1,11 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Eye, Pencil, Trash2 } from 'lucide-react';
 import StatusBadge from '../../../components/StatusBadge';
 import { formatDisplayDate, formatINR } from '../utils/orderFormatters';
 
 export default function OrdersTable({ orders, totalCount, onDeleteClick, footer }) {
+  const navigate = useNavigate();
+
   return (
     <section className="overflow-hidden rounded-[12px] border border-[#e2e8f0] bg-white shadow-[0px_1px_2px_0px_#0000000d]">
       {/* Table Header Bar */}
@@ -61,10 +63,15 @@ export default function OrdersTable({ orders, totalCount, onDeleteClick, footer 
               orders.map((order) => (
                 <tr
                   key={order.id}
-                  className="border-t border-[#f1f5f9] transition-colors hover:bg-[#f8fafc]/70"
+                  onClick={() => navigate(`/orders/${order.id}`)}
+                  className="cursor-pointer border-t border-[#f1f5f9] transition-colors hover:bg-[#f8fafc]/70"
                 >
                   <td className="px-[16px] py-[20px] font-mono text-[13px] font-medium leading-[18px] text-[#1d4ed8] whitespace-nowrap">
-                    <Link to={`/orders/${order.id}`} className="hover:underline">
+                    <Link
+                      to={`/orders/${order.id}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="hover:underline"
+                    >
                       #{order.orderId}
                     </Link>
                   </td>
@@ -87,7 +94,10 @@ export default function OrdersTable({ orders, totalCount, onDeleteClick, footer 
                     <StatusBadge status={order.orderStatus} />
                   </td>
                   <td className="px-[16px] py-[16px] text-right whitespace-nowrap">
-                    <div className="inline-flex items-center justify-end gap-[4px]">
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center justify-end gap-[4px]"
+                    >
                       <Link
                         to={`/orders/${order.id}`}
                         title={`View details for ${order.orderId}`}
