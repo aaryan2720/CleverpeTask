@@ -7,6 +7,7 @@ const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
 const merchantRoutes = require('./modules/merchant/routes/merchantRoutes');
 const customerRoutes = require('./modules/customer/routes/customerRoutes');
+const lenderRoutes = require('./modules/lender/routes/lenderRoutes');
 // Load environment variables
 dotenv.config();
 
@@ -40,7 +41,7 @@ app.get('/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/merchants', merchantRoutes);
 app.use('/api/customers', customerRoutes);
-
+app.use('/api/lenders', lenderRoutes);  
 // Start server after database connection
 const PORT = process.env.PORT || 5000;
 
