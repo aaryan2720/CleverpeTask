@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { Plus } from 'lucide-react';
 import ErrorState from '../../components/Error';
+import CustomerDetailsModal from './components/CustomerDetailsModal';
 import CustomerFilters from './components/CustomerFilters';
 import CustomerStats from './components/CustomerStats';
 import CustomerTable from './components/CustomerTable';
@@ -15,12 +15,12 @@ import { DEFAULT_FILTERS, filterAndSortCustomers, getPagedCustomers } from './ut
 const PAGE_SIZE = 10;
 
 export default function GetAllCustomers() {
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [draftFilters, setDraftFilters] = useState(DEFAULT_FILTERS);
   const [appliedFilters, setAppliedFilters] = useState(DEFAULT_FILTERS);
   const [currentPage, setCurrentPage] = useState(1);
   const [formModal, setFormModal] = useState({ open: false, customer: null });
+  const [viewingCustomer, setViewingCustomer] = useState(null);
   const [deletingCustomer, setDeletingCustomer] = useState(null);
   const [deleteError, setDeleteError] = useState(null);
 
@@ -92,7 +92,7 @@ export default function GetAllCustomers() {
         <CustomerTable
           customers={pagedCustomers} totalEntries={filtered.length} currentPage={currentPage} pageSize={PAGE_SIZE}
           isLoading={isLoading} onPageChange={setCurrentPage}
-          onView={(c) => navigate(`/customers/${c.customerId || c._id}`)}
+          onView={setViewingCustomer}
           onEdit={(c) => setFormModal({ open: true, customer: c })}
           onDelete={(c) => { setDeleteError(null); setDeletingCustomer(c); }} onResetFilters={handleClear}
         />
@@ -103,6 +103,12 @@ export default function GetAllCustomers() {
           key={formModal.customer?.customerId || 'new'} customer={formModal.customer} isSaving={saveMutation.isPending}
           onClose={() => setFormModal({ open: false, customer: null })}
           onSubmit={(payload) => saveMutation.mutate({ id: formModal.customer?.customerId || formModal.customer?._id, payload })}
+        />
+      )}
+      {viewingCustomer && (
+        <CustomerDetailsModal
+          customer={viewingCustomer}
+          onClose={() => setViewingCustomer(null)}
         />
       )}
       {deletingCustomer && (

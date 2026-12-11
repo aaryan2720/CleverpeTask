@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { Plus } from 'lucide-react';
 import ErrorState from '../../components/Error';
 import DeleteMerchantModal from './components/DeleteMerchantModal';
 import EditMerchantModal from './components/EditMerchantModal';
+import MerchantDetailsModal from './components/MerchantDetailsModal';
 import MerchantFilters from './components/MerchantFilters';
 import MerchantStats from './components/MerchantStats';
 import MerchantTable from './components/MerchantTable';
@@ -15,13 +15,13 @@ import { DEFAULT_MERCHANT_FILTERS, filterAndSortMerchants, getPagedMerchants } f
 const PAGE_SIZE = 8;
 
 export default function GetAllMerchants() {
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   const [draftFilters, setDraftFilters] = useState(DEFAULT_MERCHANT_FILTERS);
   const [appliedFilters, setAppliedFilters] = useState(DEFAULT_MERCHANT_FILTERS);
   const [currentPage, setCurrentPage] = useState(1);
   const [formModal, setFormModal] = useState({ open: false, merchant: null });
+  const [viewingMerchant, setViewingMerchant] = useState(null);
   const [deletingMerchant, setDeletingMerchant] = useState(null);
   const [deleteError, setDeleteError] = useState(null);
 
@@ -93,7 +93,7 @@ export default function GetAllMerchants() {
         <MerchantTable
           merchants={pagedMerchants} totalEntries={filtered.length} currentPage={currentPage} pageSize={PAGE_SIZE}
           isLoading={isLoading} onPageChange={setCurrentPage}
-          onView={(m) => navigate(`/merchants/${m.merchantId || m._id}`)}
+          onView={setViewingMerchant}
           onEdit={(m) => setFormModal({ open: true, merchant: m })}
           onDelete={(m) => { setDeleteError(null); setDeletingMerchant(m); }}
           onClearFilters={handleClear}
@@ -105,6 +105,12 @@ export default function GetAllMerchants() {
           key={formModal.merchant?.merchantId || 'new'} merchant={formModal.merchant}
           isSaving={saveMutation.isPending} onClose={() => setFormModal({ open: false, merchant: null })}
           onSubmit={(payload) => saveMutation.mutate({ id: formModal.merchant?.merchantId || formModal.merchant?._id, payload })}
+        />
+      )}
+      {viewingMerchant && (
+        <MerchantDetailsModal
+          merchant={viewingMerchant}
+          onClose={() => setViewingMerchant(null)}
         />
       )}
       {deletingMerchant && (
