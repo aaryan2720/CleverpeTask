@@ -1,16 +1,8 @@
-import axios from 'axios';
 import axiosInstance from '../../../api/axiosInstance';
 
-function isServerOfflineError(error) {
-  return (
-    axios.isAxiosError(error) &&
-    (!error.response || error.code === 'ERR_NETWORK')
-  );
-}
-
 /**
- * Authenticates an admin against POST /auth/login.
- * Falls back to a local dev session when the backend server is offline or unreachable.
+ * Authenticates an admin against POST /api/auth/login.
+ * The backend sets the httpOnly `cleverpe_token` cookie and returns `{ success, user }`.
  */
 export async function loginAdmin(credentials) {
   const email = credentials?.email?.trim() || '';
@@ -23,31 +15,34 @@ export async function loginAdmin(credentials) {
     });
 
     const payload = response.data?.data ?? response.data;
-    if (!payload?.token || !payload?.user) {
+    if (!payload?.user) {
       throw new Error('Unexpected response format from authentication server.');
     }
 
     return {
-      token: payload.token,
+      token: payload.token || null,
       user: payload.user,
     };
   } catch (error) {
-    if (isServerOfflineError(error)) {
-      return {
-        token: 'local-dev-token',
-        user: {
-          name: 'Admin',
-          email,
-          role: 'Admin',
-        },
-      };
-    }
-
     const message =
       error?.response?.data?.message ||
       error?.response?.data?.error ||
       error?.message ||
-      'Invalid email or password.';
+      'Unable to sign in. Please check your credentials and try again.';
     throw new Error(message, { cause: error });
+  }
+}
+
+export async function fetchCurrentUser() {
+  const response = await axiosInstance.get('/auth/me');
+  const payload = response.data?.data ?? response.data;
+  return payload?.user || null;
+}
+
+export async function logoutAdmin() {
+  try {
+    await axiosInstance.post('/auth/logout');
+  } catch {
+    // Clear client session even if server request fails
   }
 }
