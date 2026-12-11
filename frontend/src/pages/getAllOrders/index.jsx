@@ -62,7 +62,7 @@ export default function GetAllOrdersPage() {
   return (
     <div className="flex flex-col gap-[24px]">
       {/* Page Header */}
-      <header className="flex flex-col gap-[4px]">
+      <header className="sticky top-0 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3.5 bg-[#F8FAFC]/95 backdrop-blur-xs border-b border-[#E2E8F0]/70 flex flex-col gap-[4px]">
         <h2 className="text-[24px] font-bold leading-[32px] tracking-[-0.48px] text-[#0f172a]">
           Order Management
         </h2>

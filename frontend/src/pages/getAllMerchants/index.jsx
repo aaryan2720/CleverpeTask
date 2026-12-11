@@ -9,7 +9,7 @@ import EditMerchantModal from './components/EditMerchantModal';
 import MerchantFilters from './components/MerchantFilters';
 import MerchantStats from './components/MerchantStats';
 import MerchantTable from './components/MerchantTable';
-import { deleteMerchant, getAllMerchants, updateMerchant } from './service/merchantService';
+import { createMerchant, deleteMerchant, getAllMerchants, updateMerchant } from './service/merchantService';
 import { DEFAULT_MERCHANT_FILTERS, filterAndSortMerchants, getPagedMerchants } from './utils/merchantFilterUtils';
 
 const PAGE_SIZE = 8;
@@ -21,7 +21,7 @@ export default function GetAllMerchants() {
   const [draftFilters, setDraftFilters] = useState(DEFAULT_MERCHANT_FILTERS);
   const [appliedFilters, setAppliedFilters] = useState(DEFAULT_MERCHANT_FILTERS);
   const [currentPage, setCurrentPage] = useState(1);
-  const [editingMerchant, setEditingMerchant] = useState(null);
+  const [formModal, setFormModal] = useState({ open: false, merchant: null });
   const [deletingMerchant, setDeletingMerchant] = useState(null);
   const [deleteError, setDeleteError] = useState(null);
 
@@ -30,14 +30,14 @@ export default function GetAllMerchants() {
     queryFn: () => getAllMerchants(),
   });
 
-  const updateMutation = useMutation({
-    mutationFn: ({ id, payload }) => updateMerchant(id, payload),
-    onSuccess: (updated) => {
+  const saveMutation = useMutation({
+    mutationFn: ({ id, payload }) => (id ? updateMerchant(id, payload) : createMerchant(payload)),
+    onSuccess: (saved, vars) => {
       queryClient.invalidateQueries({ queryKey: ['merchants'] });
-      toast.success(`${updated?.businessName || 'Merchant'} updated successfully.`);
-      setEditingMerchant(null);
+      toast.success(`${saved?.businessName || 'Merchant'} ${vars.id ? 'updated' : 'added'} successfully.`);
+      setFormModal({ open: false, merchant: null });
     },
-    onError: (err) => toast.error(err?.message || 'Failed to update merchant.'),
+    onError: (err) => toast.error(err?.message || 'Failed to save merchant.'),
   });
 
   const deleteMutation = useMutation({
@@ -66,13 +66,13 @@ export default function GetAllMerchants() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="sticky top-0 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3.5 bg-[#F8FAFC]/95 backdrop-blur-xs border-b border-[#E2E8F0]/70 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-[24px] leading-[30px] font-bold tracking-[-0.02em] text-[#0F172A]">Merchant Management</h1>
           <p className="mt-1 text-sm text-[#475569]">Manage and monitor businesses registered on your CleverPe platform.</p>
         </div>
         <button
-          type="button" onClick={() => navigate('/merchants/create')}
+          type="button" onClick={() => setFormModal({ open: true, merchant: null })}
           className="inline-flex cursor-pointer items-center gap-2 self-start rounded-lg bg-[#1D4ED8] px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#0037B0] sm:self-auto"
         >
           <Plus className="h-4 w-4" /><span>Add Merchant</span>
@@ -94,17 +94,17 @@ export default function GetAllMerchants() {
           merchants={pagedMerchants} totalEntries={filtered.length} currentPage={currentPage} pageSize={PAGE_SIZE}
           isLoading={isLoading} onPageChange={setCurrentPage}
           onView={(m) => navigate(`/merchants/${m.merchantId || m._id}`)}
-          onEdit={setEditingMerchant}
+          onEdit={(m) => setFormModal({ open: true, merchant: m })}
           onDelete={(m) => { setDeleteError(null); setDeletingMerchant(m); }}
           onClearFilters={handleClear}
         />
       )}
 
-      {editingMerchant && (
+      {formModal.open && (
         <EditMerchantModal
-          key={editingMerchant.merchantId || editingMerchant._id} merchant={editingMerchant}
-          isSaving={updateMutation.isPending} onClose={() => setEditingMerchant(null)}
-          onSubmit={(payload) => updateMutation.mutate({ id: editingMerchant.merchantId || editingMerchant._id, payload })}
+          key={formModal.merchant?.merchantId || 'new'} merchant={formModal.merchant}
+          isSaving={saveMutation.isPending} onClose={() => setFormModal({ open: false, merchant: null })}
+          onSubmit={(payload) => saveMutation.mutate({ id: formModal.merchant?.merchantId || formModal.merchant?._id, payload })}
         />
       )}
       {deletingMerchant && (

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 
 export default function ReportsHeader() {
   return (
-    <header className="border-b border-[#e2e8f0] bg-white px-[24px] pt-[16px] pb-[17px]">
+    <header className="sticky top-0 z-20 border-b border-[#e2e8f0] bg-white/95 backdrop-blur-xs px-[24px] pt-[16px] pb-[17px]">
       <div className="flex flex-col gap-[4px]">
         <nav className="flex items-center gap-[4px] text-[12px] font-medium leading-[16px] tracking-[0.2px]">
           <Link to="/orders" className="text-[#475569] hover:text-[#0f172a]">

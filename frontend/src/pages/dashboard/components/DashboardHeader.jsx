@@ -67,8 +67,11 @@ export default function DashboardHeader({
   };
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div>
+    // <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    //   <div>
+        <div className="sticky top-0 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3.5 bg-[#F8FAFC]/95 backdrop-blur-xs border-b border-[#E2E8F0]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+
         <h1 className="text-[24px] font-bold tracking-tight text-[#0F172A]">
           Good morning, {userName}!
         </h1>
