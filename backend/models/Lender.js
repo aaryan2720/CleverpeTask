@@ -54,6 +54,10 @@ const lenderSchema = new mongoose.Schema({
         default: 'ACTIVE',
         required: true
     },
+     isDeleted: {
+        type: Boolean,
+        default: false
+    },
 
     // Audit references
     createdBy: {

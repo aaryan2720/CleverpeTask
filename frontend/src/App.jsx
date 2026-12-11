@@ -1,3 +1,5 @@
+import CreateCustomer from './pages/createCustomer';
+import GetCustomerById from './pages/getCustomerById';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './store/AuthContext';
@@ -34,6 +36,9 @@ export default function App() {
               <Route path="/merchants/create" element={<CreateMerchant />} />
               <Route path="/merchants/:id" element={<GetMerchantById />} />
               <Route path="/customers" element={<GetAllCustomers />} />
+              <Route path="/customers" element={<GetAllCustomers />} />
+              <Route path="/customers/create" element={<CreateCustomer />} />
+              <Route path="/customers/:id" element={<GetCustomerById />} />
               <Route path="/orders" element={<GetAllOrdersPage />} />
               <Route path="/orders/:id" element={<GetOrderByIdPage mode="view" />} />
               <Route path="/orders/:id/edit" element={<GetOrderByIdPage mode="edit" />} />

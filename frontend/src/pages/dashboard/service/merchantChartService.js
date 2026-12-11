@@ -22,18 +22,23 @@ const MERCHANT_CHART_MOCK = {
     { name: 'Urban Ladder', sales: 690000, display: '₹6.9L' },
     { name: 'Lenskart India', sales: 480000, display: '₹4.8L' },
   ],
+  custom: [
+    { name: 'Croma Electronics', sales: 740000, display: '₹7.4L' },
+    { name: 'Ather Energy', sales: 610000, display: '₹6.1L' },
+    { name: 'Apollo Pharmacy', sales: 490000, display: '₹4.9L' },
+    { name: 'Urban Ladder', sales: 380000, display: '₹3.8L' },
+    { name: 'Lenskart India', sales: 260000, display: '₹2.6L' },
+  ],
 };
 
-export async function getMerchantChartData(range = 'month') {
+export async function getMerchantChartData(range = 'month', customDates = {}) {
   const key = MERCHANT_CHART_MOCK[range] ? range : 'month';
   try {
-    const response = await axiosInstance.get(
-      `/dashboard/top-merchants?range=${key}`
-    );
+    const response = await axiosInstance.get('/dashboard/top-merchants', {
+      params: { range: key, ...customDates },
+    });
     const payload = response.data?.data ?? response.data;
-    if (Array.isArray(payload) && payload.length > 0) {
-      return payload;
-    }
+    if (Array.isArray(payload) && payload.length > 0) return payload;
     return MERCHANT_CHART_MOCK[key];
   } catch {
     return MERCHANT_CHART_MOCK[key];

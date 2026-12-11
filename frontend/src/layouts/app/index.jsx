@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 import { Menu, Zap } from 'lucide-react';
 import { useAuth } from '../../store/AuthContext';
-import Sidebar from './components/Sidebar';
+// import Sidebar from './components/Sidebar';
 import Footer from './components/Footer';
+import Sidebar from './components/Sidebar';
+
 
 function getInitials(name) {
   if (!name) return 'AD';

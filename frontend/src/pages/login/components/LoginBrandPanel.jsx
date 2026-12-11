@@ -1,4 +1,6 @@
+import { Zap } from 'lucide-react';
 import SettlementFlowGraphic from './SettlementFlowGraphic';
+
 
 
 export default function LoginBrandPanel() {
@@ -17,20 +19,20 @@ export default function LoginBrandPanel() {
         className="pointer-events-none absolute bottom-10 -left-24 h-[340px] w-[340px] rounded-full bg-[#3B82F6]/15 blur-3xl"
       />
 
-      {/* Top CleverPe Logo */}
-      <div className="relative z-10 flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1D4ED8] shadow-[0_0_24px_rgba(29,78,216,0.45)]">
-          <span className="text-[18px] font-bold tracking-tight text-white">
-            C
-          </span>
-        </div>
-        <span className="text-[18px] font-semibold tracking-tight text-[#F8FAFC]">
-          CleverPe
-        </span>
-      </div>
+       {/* Top Team B Logo */}
+   <div className="relative z-10 flex items-center gap-3">
+     <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1D4ED8] shadow-[0_0_24px_rgba(29,78,216,0.45)]">
+       <Zap className="h-5 w-5 text-white stroke-[2.2]" />
+     </div>
+     <span className="text-[18px] font-bold tracking-tight text-[#F8FAFC]">
+       Team B
+     </span>
+   </div>
 
       {/* Center Connected Metric Cards */}
       <SettlementFlowGraphic />
+      
+
 
       {/* Bottom Headline */}
       <div className="relative z-10 max-w-md">

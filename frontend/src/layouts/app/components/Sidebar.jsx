@@ -73,7 +73,7 @@ export default function Sidebar({
               <Zap className="h-4 w-4 text-white" strokeWidth={2.2} />
             </div>
             <span className="text-[16px] font-semibold tracking-tight text-[#F8FAFC]">
-              CleverPe
+              Team B
             </span>
           </div>
           {onCloseMobile && (

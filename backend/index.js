@@ -2,7 +2,12 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
-
+const authRoutes = require('./modules/auth/routes/authRoutes');
+const helmet = require('helmet');
+const cookieParser = require('cookie-parser');
+const merchantRoutes = require('./modules/merchant/routes/merchantRoutes');
+const customerRoutes = require('./modules/customer/routes/customerRoutes');
+const lenderRoutes = require('./modules/lender/routes/lenderRoutes');
 // Load environment variables
 dotenv.config();
 
@@ -13,6 +18,8 @@ const connectDB = require('./config/db');
 const app = express();
 
 // Basic middleware
+app.use(helmet());
+
 app.use(express.json());
 
 // CORS configuration
@@ -20,6 +27,7 @@ app.use(cors({
     origin: process.env.CLIENT_URL || 'http://localhost:5173',
     credentials: true
 }));
+app.use(cookieParser());
 
 // Health check route
 app.get('/health', (req, res) => {
@@ -30,7 +38,10 @@ app.get('/health', (req, res) => {
         environment: process.env.NODE_ENV || 'development'
     });
 });
-
+app.use('/api/auth', authRoutes);
+app.use('/api/merchants', merchantRoutes);
+app.use('/api/customers', customerRoutes);
+app.use('/api/lenders', lenderRoutes);  
 // Start server after database connection
 const PORT = process.env.PORT || 5000;
 

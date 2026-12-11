@@ -74,6 +74,10 @@ const merchantSchema = new mongoose.Schema({
         default: 'ACTIVE',
         required: true
     },
+    isDeleted: {
+    type: Boolean,
+    default: false
+},
 
     // Merchant registration date
     registrationDate: {
@@ -102,7 +106,7 @@ const merchantSchema = new mongoose.Schema({
 
 merchantSchema.index({ city: 1 });
 merchantSchema.index({ status: 1 });
-
+merchantSchema.index({ isDeleted: 1, createdAt: -1 });
 
 // Create Merchant Model
 const Merchant = mongoose.model('Merchant', merchantSchema);
