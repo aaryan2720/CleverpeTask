@@ -57,74 +57,176 @@ const createCustomer = async (req, res) => {
 };
 
 // 2. Get All Customers with Pagination, Search and Filters
+
 const getAllCustomers = async (req, res) => {
     try {
-        let { page = 1, limit = 10, search, status, city } = req.query;
+        const {
+            search,
+            city,
+            status,
+            dateFrom,
+            dateTo,
+            sortBy = 'newest',
+            page = 1,
+            limit = 10
+        } = req.query;
 
-        page = Math.max(1, parseInt(page, 10) || 1);
-        limit = Math.min(100, Math.max(1, parseInt(limit, 10) || 10));
-
+        // Always exclude soft-deleted customers.
         const filter = {
             isDeleted: false
         };
 
-        // Search by name, email, phone or city
+        // Search by customer name, phone, email, or exact MongoDB ID.
         if (search && search.trim()) {
-            const searchRegex = new RegExp(escapeRegex(search.trim()), 'i');
+            const searchValue = search.trim();
 
-            filter.$or = [
-                { fullName: searchRegex },
-                { email: searchRegex },
-                { phone: searchRegex },
-                { city: searchRegex }
+            // Escape special regex characters.
+            const escapedSearch = searchValue.replace(
+                /[.*+?^${}()|[\]\\]/g,
+                '\\$&'
+            );
+
+            const searchConditions = [
+                { fullName: { $regex: escapedSearch, $options: 'i' } },
+                { phone: { $regex: escapedSearch, $options: 'i' } },
+                { email: { $regex: escapedSearch, $options: 'i' } }
             ];
+
+            // MongoDB _id search must be an exact 24-character ObjectId.
+            if (/^[0-9a-fA-F]{24}$/.test(searchValue)) {
+                searchConditions.push({ _id: searchValue });
+            }
+
+            filter.$or = searchConditions;
         }
 
+        // Filter by city (exact match, case-insensitive).
+        if (city && city.trim()) {
+            const escapedCity = city.trim().replace(
+                /[.*+?^${}()|[\]\\]/g,
+                '\\$&'
+            );
+
+            filter.city = {
+                $regex: `^${escapedCity}$`,
+                $options: 'i'
+            };
+        }
+
+        // Filter by customer status.
         if (status) {
-            if (!['ACTIVE', 'INACTIVE'].includes(status.toUpperCase())) {
+            const normalizedStatus = status.toUpperCase();
+
+            if (!['ACTIVE', 'INACTIVE'].includes(normalizedStatus)) {
                 return res.status(400).json({
                     success: false,
-                    message: 'Invalid customer status'
+                    message: 'Status must be ACTIVE or INACTIVE.'
                 });
             }
 
-            filter.status = status.toUpperCase();
+            filter.status = normalizedStatus;
         }
 
-        if (city) {
-            filter.city = new RegExp(`^${escapeRegex(city.trim())}$`, 'i');
+        // Filter by registration date (Date Joined).
+        if (dateFrom || dateTo) {
+            const registrationDateFilter = {};
+
+            if (dateFrom) {
+                const fromDate = new Date(`${dateFrom}T00:00:00.000Z`);
+
+                if (Number.isNaN(fromDate.getTime())) {
+                    return res.status(400).json({
+                        success: false,
+                        message: 'Invalid dateFrom value. Use YYYY-MM-DD.'
+                    });
+                }
+
+                registrationDateFilter.$gte = fromDate;
+            }
+
+            if (dateTo) {
+                const toDate = new Date(`${dateTo}T00:00:00.000Z`);
+
+                if (Number.isNaN(toDate.getTime())) {
+                    return res.status(400).json({
+                        success: false,
+                        message: 'Invalid dateTo value. Use YYYY-MM-DD.'
+                    });
+                }
+
+                // Include the complete dateTo day.
+                toDate.setUTCDate(toDate.getUTCDate() + 1);
+                registrationDateFilter.$lt = toDate;
+            }
+
+            if (
+                registrationDateFilter.$gte &&
+                registrationDateFilter.$lt &&
+                registrationDateFilter.$gte >= registrationDateFilter.$lt
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'dateFrom cannot be later than dateTo.'
+                });
+            }
+
+            filter.registrationDate = registrationDateFilter;
         }
 
-        const skip = (page - 1) * limit;
+        // Dynamic sorting.
+        const sortOptions = {
+            newest: { registrationDate: -1, _id: -1 },
+            oldest: { registrationDate: 1, _id: 1 },
+            name_asc: { fullName: 1 },
+            name_desc: { fullName: -1 }
+        };
 
+        if (!sortOptions[sortBy]) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid sortBy value. Use newest, oldest, name_asc, or name_desc.'
+            });
+        }
+
+        // Pagination validation.
+        const currentPage = Math.max(1, parseInt(page, 10) || 1);
+        const pageLimit = Math.min(
+            100,
+            Math.max(1, parseInt(limit, 10) || 10)
+        );
+
+        const skip = (currentPage - 1) * pageLimit;
+
+        // Fetch customers and total matching count.
         const [customers, totalCustomers] = await Promise.all([
             Customer.find(filter)
                 .populate('createdBy', 'name email')
                 .populate('updatedBy', 'name email')
-                .sort({ createdAt: -1 })
+                .sort(sortOptions[sortBy])
                 .skip(skip)
-                .limit(limit)
-                .lean(),
+                .limit(pageLimit),
 
             Customer.countDocuments(filter)
         ]);
 
         return res.status(200).json({
             success: true,
-            message: 'Customers fetched successfully',
+            message: 'Customers fetched successfully.',
             data: customers,
             pagination: {
-                currentPage: page,
-                limit,
+                currentPage,
+                limit: pageLimit,
                 totalCustomers,
-                totalPages: Math.ceil(totalCustomers / limit)
+                totalPages: Math.ceil(totalCustomers / pageLimit)
             }
         });
 
     } catch (error) {
+        console.error('Get all customers error:', error);
+
         return res.status(500).json({
             success: false,
-            message: 'Failed to fetch customers',
+            message: 'Failed to fetch customers.',
             error: error.message
         });
     }
