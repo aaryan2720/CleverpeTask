@@ -79,7 +79,8 @@ const lenderSchema = new mongoose.Schema({
 // Indexes
 
 lenderSchema.index({ status: 1 });
-
+lenderSchema.index({ isDeleted: 1, createdAt: -1 });
+lenderSchema.index({ isDeleted: 1, status: 1, createdAt: -1 });
 // Create Lender Model
 const Lender = mongoose.model('Lender', lenderSchema);
 

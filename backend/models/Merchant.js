@@ -105,8 +105,8 @@ const merchantSchema = new mongoose.Schema({
 // Indexes
 
 merchantSchema.index({ city: 1 });
-merchantSchema.index({ status: 1 });
 merchantSchema.index({ isDeleted: 1, createdAt: -1 });
+merchantSchema.index({ isDeleted: 1, city: 1 });
 
 // Create Merchant Model
 const Merchant = mongoose.model('Merchant', merchantSchema);

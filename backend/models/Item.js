@@ -89,9 +89,7 @@ const itemSchema = new mongoose.Schema({
 });
 
 // Indexes
-
-itemSchema.index({ merchantId: 1 });
-itemSchema.index({ status: 1 });
+itemSchema.index({ merchantId: 1, status: 1 });
 
 
 // Create Item Model

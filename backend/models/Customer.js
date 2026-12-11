@@ -90,6 +90,7 @@ const customerSchema = new mongoose.Schema({
 customerSchema.index({ email: 1 });
 customerSchema.index({ isDeleted: 1, createdAt: -1 });
 customerSchema.index({ city: 1 });
+customerSchema.index({ isDeleted: 1, city: 1 });
 
 // Create Customer Model
 const Customer = mongoose.model('Customer', customerSchema);

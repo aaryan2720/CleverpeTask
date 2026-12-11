@@ -72,8 +72,7 @@ const userSchema = new mongoose.Schema({
     timestamps: true
 });
 
-// Index for faster email lookup
-userSchema.index({ email: 1 }, { unique: true });
+
 
 // Create User Model
 const User = mongoose.model('User', userSchema);

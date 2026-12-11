@@ -277,7 +277,7 @@ orderSchema.pre('validate', function () {
 
 
 // Indexes
-orderSchema.index({ orderId: 1 }, { unique: true });
+
 orderSchema.index({ customerId: 1, orderDate: -1 });
 orderSchema.index({ merchantId: 1, orderDate: -1 });
 
