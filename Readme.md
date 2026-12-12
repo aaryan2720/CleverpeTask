@@ -1,4 +1,4 @@
-# CleverPe — BNPL & Merchant Financing Operations Platform
+# Admin DashBoard
 
 CleverPe is a full-stack internal operations and analytics platform for managing **Merchants**, **Customers**, **Lenders**, **EMI/Financing Orders**, **Settlements**, and **Financial Reports**.
 
