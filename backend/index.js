@@ -9,6 +9,7 @@ const merchantRoutes = require('./modules/merchant/routes/merchantRoutes');
 const customerRoutes = require('./modules/customer/routes/customerRoutes');
 const lenderRoutes = require('./modules/lender/routes/lenderRoutes');
 const dashboardRoutes = require('./modules/dashboard/routes/dashboardRoutes');
+const reportsRoutes = require('./modules/reportsAndSettlement/routes/reportsRoutes');
 const swaggerUi = require('swagger-ui-express');
 const swaggerSpec = require('./config/swagger');
 // Load environment variables
@@ -46,6 +47,7 @@ app.use('/api/merchants', merchantRoutes);
 app.use('/api/customers', customerRoutes);
 app.use('/api/lenders', lenderRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/reports', reportsRoutes);
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.get('/api-docs.json', (req, res) => res.json(swaggerSpec));
 // Start server after database connection

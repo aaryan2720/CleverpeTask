@@ -23,6 +23,10 @@ const options = {
             {
                 name: 'Dashboard',
                 description: 'Dashboard KPIs, analytics charts, and settlement overview endpoints'
+            },
+            {
+                name: 'Reports & Settlements',
+                description: 'Settlement calculation overview, paginated settlement records, and Excel report export'
             }
         ],
         components: {
