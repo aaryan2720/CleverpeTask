@@ -4,7 +4,6 @@ import {
   Landmark,
   LayoutGrid,
   LogOut,
-  Settings,
   ShoppingBag,
   Store,
   Users,
@@ -19,10 +18,6 @@ const MAIN_MENU_ITEMS = [
   { label: 'Orders', to: '/orders', icon: ShoppingBag },
   { label: 'Lenders', to: '/lenders', icon: Landmark },
   { label: 'Reports', to: '/reports', icon: BarChart3 },
-];
-
-const SETTINGS_MENU_ITEMS = [
-  { label: 'Settings', to: '/profile', icon: Settings },
 ];
 
 export default function Sidebar({
@@ -103,22 +98,22 @@ export default function Sidebar({
               {MAIN_MENU_ITEMS.map(renderNavItem)}
             </div>
           </div>
-
-          <div>
-            <p className="mb-2 px-3 text-[11px] font-semibold tracking-[0.06em] text-[#64748B] uppercase">
-              Settings
-            </p>
-            <div className="space-y-1">
-              {SETTINGS_MENU_ITEMS.map(renderNavItem)}
-            </div>
-          </div>
         </nav>
       </div>
 
       {/* Bottom Admin Profile + Logout */}
       <div className="border-t border-[#1E293B] p-3">
-        <div className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-2">
-          <div className="flex min-w-0 items-center gap-2.5">
+        <div className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5">
+          <NavLink
+            to="/profile"
+            onClick={onCloseMobile}
+            title="Profile & Settings"
+            className={({ isActive }) =>
+              `flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-1.5 py-1 transition duration-150 ease-out ${
+                isActive ? 'bg-[#1E293B]' : 'hover:bg-[#1E293B]/70'
+              }`
+            }
+          >
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1E293B] text-xs font-semibold text-[#93C5FD] ring-1 ring-[#334155]">
               {initials}
             </div>
@@ -130,7 +125,7 @@ export default function Sidebar({
                 {displayRole}
               </p>
             </div>
-          </div>
+          </NavLink>
 
           <button
             type="button"

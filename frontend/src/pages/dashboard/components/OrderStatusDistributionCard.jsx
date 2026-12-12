@@ -32,6 +32,12 @@ export default function OrderStatusDistributionCard({
       <div className="mt-6 flex flex-col items-center gap-6 sm:flex-row">
         {isLoading && !orderStatus.length ? (
           <div className="h-[176px] w-full animate-pulse rounded-lg bg-[#F1F5F9]" />
+        ) : !orderStatus.length || orderStatus.every((s) => (s.count || 0) === 0) ? (
+          <div className="flex h-[176px] w-full items-center justify-center rounded-lg border border-dashed border-[#E2E8F0] bg-[#F8FAFC] px-4 text-center">
+            <p className="text-[13px] text-[#64748B]">
+              No order status data for the selected period.
+            </p>
+          </div>
         ) : (
           <>
             <div className="relative h-[176px] w-[176px] shrink-0">

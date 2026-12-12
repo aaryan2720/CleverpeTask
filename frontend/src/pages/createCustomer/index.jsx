@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, UserPlus, User, Mail, Phone, MapPin } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { createCustomer } from '../getAllCustomers/service/customerService';
+import { CUSTOMER_CITIES, createCustomer } from '../getAllCustomers/service/customerService';
 
 export default function CreateCustomer() {
   const navigate = useNavigate();
@@ -29,11 +29,24 @@ export default function CreateCustomer() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!form.fullName || !form.email || !form.phone || !form.city || !form.address) {
+    if (!form.fullName.trim() || !form.email.trim() || !form.phone.trim() || !form.city.trim() || !form.address.trim()) {
       toast.error('Please fill all required fields.');
       return;
     }
-    mutation.mutate({ ...form, status: 'Active' });
+    const digits = form.phone.replace(/^\+91/, '').replace(/\D/g, '');
+    if (!/^[1-9]\d{9}$/.test(digits)) {
+      toast.error('Phone number must be exactly 10 digits.');
+      return;
+    }
+    mutation.mutate({
+      ...form,
+      fullName: form.fullName.trim(),
+      email: form.email.trim(),
+      phone: `+91${digits}`,
+      city: form.city.trim(),
+      address: form.address.trim(),
+      status: 'Active',
+    });
   };
 
   return (
@@ -93,15 +106,16 @@ export default function CreateCustomer() {
 
             <div>
               <label className="block text-xs font-semibold text-[#334155] mb-1.5">
-                Phone <span className="text-rose-500">*</span>
+                Phone (10 digits) <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
                 <Phone className="w-4 h-4 text-[#94A3B8] absolute left-3 top-2.5" />
                 <input
-                  type="text"
+                  type="tel"
+                  maxLength={10}
                   value={form.phone}
-                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  placeholder="+91 XXXXX XXXXX"
+                  onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
+                  placeholder="10-digit mobile number"
                   className="w-full pl-9 pr-3 py-2 text-xs border border-[#CBD5E1] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
                 />
               </div>
@@ -113,13 +127,16 @@ export default function CreateCustomer() {
               </label>
               <div className="relative">
                 <MapPin className="w-4 h-4 text-[#94A3B8] absolute left-3 top-2.5" />
-                <input
-                  type="text"
+                <select
                   value={form.city}
                   onChange={(e) => setForm({ ...form, city: e.target.value })}
-                  placeholder="Enter city"
-                  className="w-full pl-9 pr-3 py-2 text-xs border border-[#CBD5E1] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
-                />
+                  className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-[#CBD5E1] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                >
+                  <option value="">Select city</option>
+                  {CUSTOMER_CITIES.map((city) => (
+                    <option key={city} value={city}>{city}</option>
+                  ))}
+                </select>
               </div>
             </div>
           </div>

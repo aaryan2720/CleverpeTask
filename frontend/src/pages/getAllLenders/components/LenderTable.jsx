@@ -40,7 +40,10 @@ export default function LenderTable({
           <thead>
             <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC]">
               <th className="px-3.5 py-3 text-[11px] font-semibold tracking-[0.04em] text-[#64748B] uppercase">
-                Lender ID
+                Sr. No.
+              </th>
+              <th className="px-3.5 py-3 text-[11px] font-semibold tracking-[0.04em] text-[#64748B] uppercase">
+                Lender Code
               </th>
               <th className="px-3.5 py-3 text-[11px] font-semibold tracking-[0.04em] text-[#64748B] uppercase">
                 Lender Name
@@ -78,7 +81,7 @@ export default function LenderTable({
               ))
             ) : lenders.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-3.5 py-12 text-center">
+                <td colSpan={8} className="px-3.5 py-12 text-center">
                   <div className="mx-auto flex max-w-sm flex-col items-center">
                     <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F1F5F9] text-[#64748B]">
                       <Landmark className="h-5 w-5" />
@@ -102,14 +105,17 @@ export default function LenderTable({
                 </td>
               </tr>
             ) : (
-              lenders.map((lender) => (
+              lenders.map((lender, idx) => (
                 <tr
                   key={lender.lenderId || lender._id}
                   onClick={() => onView(lender)}
                   className="cursor-pointer transition duration-150 ease-out hover:bg-[#F8FAFC]"
                 >
+                  <td className="px-3.5 py-3.5 text-[13px] font-medium text-[#64748B] tabular-nums whitespace-nowrap">
+                    {(currentPage - 1) * pageSize + idx + 1}
+                  </td>
                   <td className="px-3.5 py-3.5 font-mono text-[13px] font-medium text-[#1D4ED8] whitespace-nowrap">
-                    {lender.lenderId}
+                    {lender.lenderCode || '—'}
                   </td>
                   <td className="px-3.5 py-3.5 text-[13px] font-semibold text-[#0F172A] whitespace-nowrap">
                     {lender.lenderName}

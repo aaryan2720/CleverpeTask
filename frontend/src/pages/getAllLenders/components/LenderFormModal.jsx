@@ -37,9 +37,6 @@ export default function LenderFormModal({
     if (!formData.lenderName.trim()) {
       nextErrors.lenderName = 'Lender name is required.';
     }
-    if (!formData.lenderCode.trim()) {
-      nextErrors.lenderCode = 'Lender code is required.';
-    }
     if (
       formData.email.trim() &&
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())
@@ -54,10 +51,12 @@ export default function LenderFormModal({
 
     const payload = {
       lenderName: formData.lenderName.trim(),
-      lenderCode: formData.lenderCode.trim().toUpperCase(),
       email: formData.email.trim(),
       phone: formData.phone.trim(),
     };
+    if (isEdit && formData.lenderCode.trim()) {
+      payload.lenderCode = formData.lenderCode.trim().toUpperCase();
+    }
     if (isEdit) {
       payload.status = formData.status;
     }
@@ -93,7 +92,7 @@ export default function LenderFormModal({
               </h2>
               <p className="text-xs text-[#64748B]">
                 {isEdit
-                  ? `Update details for ${lender.lenderId}.`
+                  ? `Update details for ${lender.lenderCode || lender.lenderName}.`
                   : 'Register a new lending partner to the platform.'}
               </p>
             </div>
@@ -133,20 +132,19 @@ export default function LenderFormModal({
 
             <div>
               <label htmlFor="lender-code" className="block text-xs font-medium text-[#0F172A]">
-                Lender Code <span className="text-[#DC2626]">*</span>
+                Lender Code
               </label>
               <div className="relative mt-1.5">
                 <Hash className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
                 <input
                   id="lender-code"
                   type="text"
-                  value={formData.lenderCode}
-                  onChange={(e) => handleChange('lenderCode', e.target.value)}
-                  placeholder="e.g. LND-1070"
-                  className="w-full rounded-lg border border-[#E2E8F0] py-2 pr-3 pl-9 font-mono text-[13px] text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20"
+                  value={isEdit ? formData.lenderCode : 'Auto-generated'}
+                  readOnly
+                  disabled
+                  className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] py-2 pr-3 pl-9 font-mono text-[13px] text-[#64748B]"
                 />
               </div>
-              {errors.lenderCode && <p className="mt-1 text-xs text-[#DC2626]">{errors.lenderCode}</p>}
             </div>
 
             <div>

@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { Plus } from 'lucide-react';
 import ErrorState from '../../components/Error';
+import { useDebounce } from '../../utils/useDebounce';
 import DeleteMerchantModal from './components/DeleteMerchantModal';
 import EditMerchantModal from './components/EditMerchantModal';
 import MerchantDetailsModal from './components/MerchantDetailsModal';
@@ -25,9 +26,17 @@ export default function GetAllMerchants() {
   const [deletingMerchant, setDeletingMerchant] = useState(null);
   const [deleteError, setDeleteError] = useState(null);
 
+  const debouncedSearch = useDebounce(draftFilters.search, 400);
+
+  const effectiveFilters = useMemo(
+    () => ({ ...appliedFilters, search: debouncedSearch }),
+    [appliedFilters, debouncedSearch]
+  );
+
   const { data: merchants = [], isLoading, isError, error, refetch } = useQuery({
-    queryKey: ['merchants'],
-    queryFn: () => getAllMerchants(),
+    queryKey: ['merchants', debouncedSearch],
+    queryFn: () => getAllMerchants({ search: debouncedSearch || undefined }),
+    placeholderData: keepPreviousData,
   });
 
   const saveMutation = useMutation({
@@ -55,7 +64,7 @@ export default function GetAllMerchants() {
     },
   });
 
-  const filtered = useMemo(() => filterAndSortMerchants(merchants, appliedFilters), [merchants, appliedFilters]);
+  const filtered = useMemo(() => filterAndSortMerchants(merchants, effectiveFilters), [merchants, effectiveFilters]);
   const pagedMerchants = useMemo(() => getPagedMerchants(filtered, currentPage, PAGE_SIZE), [filtered, currentPage]);
 
   const handleClear = () => {
@@ -69,7 +78,7 @@ export default function GetAllMerchants() {
       <div className="sticky top-0 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3.5 bg-[#F8FAFC]/95 backdrop-blur-xs border-b border-[#E2E8F0]/70 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-[24px] leading-[30px] font-bold tracking-[-0.02em] text-[#0F172A]">Merchant Management</h1>
-          <p className="mt-1 text-sm text-[#475569]">Manage and monitor businesses registered on your CleverPe platform.</p>
+          <p className="mt-1 text-sm text-[#475569]">Manage and monitor businesses registered on your teamB platform.</p>
         </div>
         <button
           type="button" onClick={() => setFormModal({ open: true, merchant: null })}
@@ -82,7 +91,10 @@ export default function GetAllMerchants() {
       <MerchantStats merchants={merchants} isLoading={isLoading} />
       <MerchantFilters
         draftFilters={draftFilters}
-        onDraftChange={(k, v) => setDraftFilters((prev) => ({ ...prev, [k]: v }))}
+        onDraftChange={(k, v) => {
+          setDraftFilters((prev) => ({ ...prev, [k]: v }));
+          if (k === 'search') setCurrentPage(1);
+        }}
         onApply={() => { setAppliedFilters(draftFilters); setCurrentPage(1); }}
         onClear={handleClear}
       />

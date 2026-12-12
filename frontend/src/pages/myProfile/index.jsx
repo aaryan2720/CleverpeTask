@@ -26,7 +26,7 @@ export default function MyProfile() {
           <p className="text-[#475569]">
             Email:{' '}
             <span className="font-semibold text-[#0F172A]">
-              {user?.email || 'admin@cleverpe.com'}
+              {user?.email || 'admin@teamB.com'}
             </span>
           </p>
           <p className="text-[#475569]">

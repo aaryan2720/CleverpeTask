@@ -117,18 +117,10 @@ export default function LenderDetailsModal({ lender, onClose }) {
               </div>
               <div>
                 <p className="text-[11px] font-medium text-[#64748B]">
-                  Lender ID
-                </p>
-                <p className="mt-0.5 font-mono text-[13px] font-medium text-[#1D4ED8]">
-                  {lender?.lenderId}
-                </p>
-              </div>
-              <div>
-                <p className="text-[11px] font-medium text-[#64748B]">
                   Lender Code
                 </p>
-                <p className="mt-0.5 font-mono text-[13px] font-semibold text-[#0F172A]">
-                  {lender?.lenderCode}
+                <p className="mt-0.5 font-mono text-[13px] font-semibold text-[#1D4ED8]">
+                  {lender?.lenderCode || '—'}
                 </p>
               </div>
 

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
+import { useDebounce } from '../../utils/useDebounce';
 import ReportsHeader from './components/ReportsHeader';
 import ReportPeriodBar from './components/ReportPeriodBar';
 import SettlementOverviewCards from './components/SettlementOverviewCards';
@@ -19,6 +20,7 @@ export default function ReportsPage() {
   });
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
+  const debouncedSearch = useDebounce(search, 400);
 
   const dateFilter = useMemo(() => {
     if (period === 'Custom') {
@@ -28,12 +30,12 @@ export default function ReportsPage() {
   }, [period, customRange]);
 
   const reportQuery = useQuery({
-    queryKey: ['reports', 'settlements', dateFilter.startDate, dateFilter.endDate, search, page],
+    queryKey: ['reports', 'settlements', dateFilter.startDate, dateFilter.endDate, debouncedSearch, page],
     queryFn: () =>
       fetchSettlementReport({
         startDate: dateFilter.startDate,
         endDate: dateFilter.endDate,
-        search,
+        search: debouncedSearch,
         page,
         limit: ROWS_PER_PAGE,
       }),

@@ -43,7 +43,7 @@ const loginLimiter = rateLimit({
  *             properties:
  *               email:
  *                 type: string
- *                 example: admin@cleverpe.com
+ *                 example: admin@teamB.com
  *               password:
  *                 type: string
  *                 example: Admin@123

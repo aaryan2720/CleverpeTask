@@ -23,7 +23,7 @@ export function filterAndSortLenders(
       if (!hit) return false;
     }
 
-    if (lenderId && !lender.lenderId?.toLowerCase().includes(lenderId)) {
+    if (lenderId && !lender.lenderCode?.toLowerCase().includes(lenderId)) {
       return false;
     }
 

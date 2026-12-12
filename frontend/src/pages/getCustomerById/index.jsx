@@ -1,20 +1,17 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Mail, Phone, MapPin, Calendar, CreditCard, ShoppingBag } from 'lucide-react';
-import { getAllCustomers } from '../getAllCustomers/service/customerService';
+import { getCustomerById } from '../getAllCustomers/service/customerService';
 
 export default function GetCustomerById() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const { data: customers = [], isLoading } = useQuery({
-    queryKey: ['customers'],
-    queryFn: () => getAllCustomers(),
+  const { data: customer, isLoading } = useQuery({
+    queryKey: ['customer', id],
+    queryFn: () => getCustomerById(id),
+    enabled: Boolean(id),
   });
-
-  const customer = customers.find(
-    (c) => c.customerId === id || c._id === id
-  );
 
   if (isLoading) {
     return <div className="p-8 text-sm text-[#64748B]">Loading customer details...</div>;
@@ -36,7 +33,7 @@ export default function GetCustomerById() {
   }
 
   const creditLimit = customer.creditLimit || 100000;
-  const usedCredit = (customer.orderHistory || []).reduce((s, o) => s + (o.amount || 0), 0);
+  const usedCredit = (customer.orderHistory || []).reduce((s, o) => s + (o.orderAmount ?? o.amount ?? 0), 0);
   const availableCredit = Math.max(0, creditLimit - usedCredit);
 
   return (
@@ -58,8 +55,10 @@ export default function GetCustomerById() {
                 {customer.fullName?.slice(0, 2).toUpperCase()}
               </div>
               <div>
-                <span className="text-xs font-bold text-[#2563EB]">{customer.customerId}</span>
                 <h1 className="text-xl font-bold text-[#0F172A]">{customer.fullName}</h1>
+                <p className="text-xs text-[#64748B]">
+                  {customer.totalOrders ?? 0} total orders
+                </p>
               </div>
             </div>
             <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#DCFCE7] text-[#15803D]">
@@ -79,7 +78,7 @@ export default function GetCustomerById() {
         <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 text-xs font-semibold text-[#64748B]">
-              <CreditCard className="w-4 h-4 text-[#2563EB]" /> CleverPe Credit Limit
+              <CreditCard className="w-4 h-4 text-[#2563EB]" /> teamB Credit Limit
             </div>
             <p className="mt-2 text-2xl font-bold text-[#0F172A]">
               ₹{availableCredit.toLocaleString('en-IN')}
@@ -126,13 +125,13 @@ export default function GetCustomerById() {
               customer.orderHistory.map((order) => (
                 <tr key={order.orderId} className="hover:bg-[#F8FAFC]">
                   <td className="py-3 px-5 font-semibold text-[#2563EB]">{order.orderId}</td>
-                  <td className="py-3 px-5 font-medium text-[#0F172A]">{order.merchant}</td>
-                  <td className="py-3 px-5 text-[#64748B]">{order.date}</td>
-                  <td className="py-3 px-5 text-[#475569]">{order.emiPlan || 'No-Cost EMI'}</td>
+                  <td className="py-3 px-5 font-medium text-[#0F172A]">{order.merchantName || order.merchant || '—'}</td>
+                  <td className="py-3 px-5 text-[#64748B]">{order.orderDate || order.date || '—'}</td>
+                  <td className="py-3 px-5 text-[#475569]">{order.financingScheme || order.emiPlan || 'Standard EMI'}</td>
                   <td className="py-3 px-5 text-right font-semibold text-[#0F172A]">
-                    ₹{Number(order.amount || 0).toLocaleString('en-IN')}
+                    ₹{Number(order.orderAmount ?? order.amount ?? 0).toLocaleString('en-IN')}
                   </td>
-                  <td className="py-3 px-5 font-semibold text-[#15803D]">{order.status}</td>
+                  <td className="py-3 px-5 font-semibold text-[#15803D]">{order.orderStatus || order.status}</td>
                 </tr>
               ))
             )}

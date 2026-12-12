@@ -1,7 +1,7 @@
 # Backend API Reference
 
 Base URL: `http://localhost:5000/api` (Swagger UI available at `http://localhost:5000/api-docs`).
-All routes except `/health` and `/api/auth/login` require the `httpOnly` `cleverpe_token` cookie (`protect` + `adminOnly`).
+All routes except `/health` and `/api/auth/login` require the `httpOnly` `teamB_token` cookie (`protect` + `adminOnly`).
 
 ## Health & Docs
 - `GET /health` — Server health & environment check
@@ -9,8 +9,8 @@ All routes except `/health` and `/api/auth/login` require the `httpOnly` `clever
 - `GET /api-docs.json` — Raw OpenAPI JSON specification
 
 ## Auth (`/api/auth`)
-- `POST /api/auth/login` — Authenticates admin (`{ email, password }`), sets `cleverpe_token` cookie
-- `POST /api/auth/logout` — Clears `cleverpe_token` cookie
+- `POST /api/auth/login` — Authenticates admin (`{ email, password }`), sets `teamB_token` cookie
+- `POST /api/auth/logout` — Clears `teamB_token` cookie
 - `GET /api/auth/me` — Returns current authenticated admin profile
 
 ## Dashboard (`/api/dashboard`)

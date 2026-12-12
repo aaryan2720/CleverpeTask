@@ -31,8 +31,8 @@ const customerSchema = new mongoose.Schema({
         required: [true, 'Customer phone is required'],
         trim: true,
         match: [
-            /^\+?[1-9]\d{7,14}$/,
-            'Please provide a valid phone number'
+            /^(?:\+91)?[1-9]\d{9}$/,
+            'Please provide a valid 10-digit phone number'
         ]
     },
 

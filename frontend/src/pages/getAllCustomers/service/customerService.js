@@ -57,6 +57,18 @@ export async function getAllCustomers(params = {}) {
   }
 }
 
+export async function getCustomerById(id) {
+  try {
+    const response = await axiosInstance.get(`/customers/${id}`);
+    const payload = response.data?.data ?? response.data;
+    return normalizeCustomer(payload?.customer ?? payload);
+  } catch (error) {
+    throw new Error(extractError(error, 'Failed to fetch customer details.'), {
+      cause: error,
+    });
+  }
+}
+
 export async function createCustomer(customerData) {
   try {
     const body = {

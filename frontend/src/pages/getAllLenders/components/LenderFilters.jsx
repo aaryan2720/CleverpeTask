@@ -55,7 +55,7 @@ export default function LenderFilters({
             htmlFor="lender-id-filter"
             className="block text-[12px] font-medium text-[#334155]"
           >
-            Lender ID
+            Lender Code
           </label>
           <input
             id="lender-id-filter"

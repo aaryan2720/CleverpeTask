@@ -15,8 +15,8 @@ const axiosInstance = axios.create({
 axiosInstance.interceptors.request.use(
   (config) => {
     const token =
-      localStorage.getItem('cleverpe_token') ||
-      sessionStorage.getItem('cleverpe_token');
+      localStorage.getItem('teamB_token') ||
+      sessionStorage.getItem('teamB_token');
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -32,10 +32,10 @@ axiosInstance.interceptors.response.use(
   (error) => {
     const isAuthRequest = error.config?.url?.includes('/auth/login');
     if (error.response?.status === 401 && !isAuthRequest) {
-      localStorage.removeItem('cleverpe_token');
-      localStorage.removeItem('cleverpe_user');
-      sessionStorage.removeItem('cleverpe_token');
-      sessionStorage.removeItem('cleverpe_user');
+      localStorage.removeItem('teamB_token');
+      localStorage.removeItem('teamB_user');
+      sessionStorage.removeItem('teamB_token');
+      sessionStorage.removeItem('teamB_user');
     }
     return Promise.reject(error);
   }

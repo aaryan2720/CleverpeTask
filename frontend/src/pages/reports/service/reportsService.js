@@ -85,7 +85,7 @@ export async function downloadSettlementExcel({
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `cleverpe-settlements-${periodLabel.toLowerCase().replace(/\s+/g, '-')}.xlsx`;
+  link.download = `teamB-settlements-${periodLabel.toLowerCase().replace(/\s+/g, '-')}.xlsx`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

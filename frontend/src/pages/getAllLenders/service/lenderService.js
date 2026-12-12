@@ -16,9 +16,12 @@ function normalizeStatus(status) {
 
 function normalizeLender(item) {
   if (!item) return item;
+  const associated = item.associatedOrders ?? item.orderCount ?? 0;
   return {
     ...item,
     lenderId: item.lenderId || item._id,
+    associatedOrders: associated,
+    orderCount: item.orderCount ?? associated,
     status: normalizeStatus(item.status),
   };
 }

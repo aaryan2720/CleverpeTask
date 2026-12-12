@@ -200,8 +200,8 @@ async function seedDatabase() {
 
     const users = await User.insertMany([
         {
-            name: 'CleverPe Admin',
-            email: 'admin@cleverpe.com',
+            name: 'teamB Admin',
+            email: 'admin@teamB.com',
             passwordHash: adminPasswordHash,
             role: 'ADMIN',
             accountStatus: 'ACTIVE',
@@ -209,7 +209,7 @@ async function seedDatabase() {
         },
         {
             name: 'Operations Lead',
-            email: 'ops@cleverpe.com',
+            email: 'ops@teamB.com',
             passwordHash: opsPasswordHash,
             role: 'ADMIN',
             accountStatus: 'ACTIVE',
@@ -230,7 +230,7 @@ async function seedDatabase() {
         return {
             businessName,
             ownerName,
-            email: `merchant${String(i + 1).padStart(2, '0')}@cleverpe-merchants.com`,
+            email: `merchant${String(i + 1).padStart(2, '0')}@teamB-merchants.com`,
             phone: `+9198${String(10000000 + i * 123457).slice(0, 8)}`,
             businessAddress: `${10 + i * 3}, MG Road, Sector ${(i % 12) + 1}`,
             city,
@@ -446,7 +446,7 @@ async function seedDatabase() {
     const usedLenders = new Set(orderDocs.map((o) => o.settlement.lenderId.toString()));
 
     console.log('\nSeed completed successfully!');
-    console.log(`- Users:     ${users.length} (admin@cleverpe.com / Admin@123)`);
+    console.log(`- Users:     ${users.length} (admin@teamB.com / Admin@123)`);
     console.log(`- Merchants: ${merchants.length}`);
     console.log(`- Lenders:   ${lenders.length} (${usedLenders.size} with orders, ${lenders.length - usedLenders.size} with 0 orders)`);
     console.log(`- Customers: ${customers.length}`);

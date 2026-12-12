@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import Button from '../../components/Button';
 import ErrorState from '../../components/Error';
+import { useDebounce } from '../../utils/useDebounce';
 import DeactivateLenderModal from './components/DeactivateLenderModal';
 import LenderDetailsModal from './components/LenderDetailsModal';
 import LenderFilters from './components/LenderFilters';
@@ -22,14 +23,28 @@ export default function GetAllLenders() {
   const [deactivatingLender, setDeactivatingLender] = useState(null);
   const [deactivateError, setDeactivateError] = useState(null);
 
+  const debouncedSearch = useDebounce(draftFilters.search, 400);
+  const debouncedLenderCode = useDebounce(draftFilters.lenderId, 400);
+
+  const effectiveFilters = useMemo(
+    () => ({
+      ...appliedFilters,
+      search: debouncedSearch,
+      lenderId: debouncedLenderCode,
+    }),
+    [appliedFilters, debouncedSearch, debouncedLenderCode]
+  );
+
   const { lendersQuery, saveMutation, deactivateMutation } = useLenders({
+    search: debouncedSearch,
+    lenderCode: debouncedLenderCode,
     onSaved: () => setFormModal({ open: false, lender: null }),
     onDeactivated: () => { setDeactivatingLender(null); setDeactivateError(null); },
     onDeactivateError: setDeactivateError,
   });
 
   const { data: lenders = [], isLoading, isError, error, refetch } = lendersQuery;
-  const filtered = useMemo(() => filterAndSortLenders(lenders, appliedFilters), [lenders, appliedFilters]);
+  const filtered = useMemo(() => filterAndSortLenders(lenders, effectiveFilters), [lenders, effectiveFilters]);
   const pagedLenders = useMemo(() => getPagedLenders(filtered, currentPage, PAGE_SIZE), [filtered, currentPage]);
   const handleClear = () => { setDraftFilters(DEFAULT_LENDER_FILTERS); setAppliedFilters(DEFAULT_LENDER_FILTERS); setCurrentPage(1); };
 
@@ -47,7 +62,11 @@ export default function GetAllLenders() {
       <LenderStats lenders={lenders} isLoading={isLoading} />
       <LenderFilters
         draftFilters={draftFilters} onApply={() => { setAppliedFilters(draftFilters); setCurrentPage(1); }}
-        onDraftChange={(k, v) => setDraftFilters((prev) => ({ ...prev, [k]: v }))} onClear={handleClear}
+        onDraftChange={(k, v) => {
+          setDraftFilters((prev) => ({ ...prev, [k]: v }));
+          if (k === 'search' || k === 'lenderId') setCurrentPage(1);
+        }}
+        onClear={handleClear}
       />
 
       {isError ? (

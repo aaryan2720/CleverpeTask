@@ -1,5 +1,5 @@
 
-const COOKIE_NAME = 'cleverpe_token';
+const COOKIE_NAME = 'teamB_token';
 
 // POST /api/auth/logout
 const logout = async (req, res) => {

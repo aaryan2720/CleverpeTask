@@ -1,6 +1,8 @@
 
 const mongoose = require('mongoose');
 const Customer = require('../../../models/Customer');
+const Order = require('../../../models/Order');
+const { formatOrderDoc } = require('../../orders/utils/orderMapper');
 
 // GET /api/customers/:id
 const getCustomerById = async (req, res) => {
@@ -19,7 +21,8 @@ const getCustomerById = async (req, res) => {
             isDeleted: false
         })
             .populate('createdBy', 'name email')
-            .populate('updatedBy', 'name email');
+            .populate('updatedBy', 'name email')
+            .lean();
 
         if (!customer) {
             return res.status(404).json({
@@ -28,10 +31,30 @@ const getCustomerById = async (req, res) => {
             });
         }
 
+        const orders = await Order.find({ customerId: customer._id })
+            .populate('customerId', 'fullName email phone city address')
+            .populate('merchantId', 'businessName ownerName city businessCategory')
+            .populate('settlement.lenderId', 'lenderName lenderCode')
+            .sort({ orderDate: -1 })
+            .lean();
+
+        const formattedOrders = orders.map(formatOrderDoc);
+        const totalOrders = formattedOrders.length;
+        const completedOrders = formattedOrders.filter((o) => o.orderStatus === 'Completed').length;
+        const pendingOrders = formattedOrders.filter((o) => o.orderStatus === 'Pending' || o.orderStatus === 'Processing').length;
+        const totalOrderValue = formattedOrders.reduce((sum, o) => sum + (Number(o.orderAmount) || 0), 0);
+
         return res.status(200).json({
             success: true,
             message: 'Customer fetched successfully',
-            data: customer
+            data: {
+                ...customer,
+                totalOrders,
+                completedOrders,
+                pendingOrders,
+                totalOrderValue,
+                orderHistory: formattedOrders
+            }
         });
 
     } catch (error) {

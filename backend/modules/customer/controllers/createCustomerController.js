@@ -14,10 +14,12 @@ const createCustomer = async (req, res) => {
             registrationDate
         } = req.body;
 
+        const normalizedPhone = phone ? String(phone).replace(/[\s()-]/g, '').trim() : '';
+
         const customer = await Customer.create({
             fullName,
             email,
-            phone,
+            phone: normalizedPhone,
             city,
             address,
             status,

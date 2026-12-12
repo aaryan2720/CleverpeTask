@@ -2,8 +2,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { fetchCurrentUser, logoutAdmin } from '../pages/login/service/loginService';
 
-const TOKEN_KEY = 'cleverpe_token';
-const USER_KEY = 'cleverpe_user';
+const TOKEN_KEY = 'teamB_token';
+const USER_KEY = 'teamB_user';
 
 const AuthContext = createContext(null);
 // i guess its not needed now as we are refering to session

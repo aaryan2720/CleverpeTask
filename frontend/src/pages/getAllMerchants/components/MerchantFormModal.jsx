@@ -114,7 +114,7 @@ export default function MerchantFormModal({
               <p className="text-xs text-[#64748B]">
                 {isEdit
                   ? `Update details for ${merchant.merchantId}`
-                  : 'Register a new merchant business on CleverPe.'}
+                  : 'Register a new merchant business on teamB.'}
               </p>
             </div>
           </div>

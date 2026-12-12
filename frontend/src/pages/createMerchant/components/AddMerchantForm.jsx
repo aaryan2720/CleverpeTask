@@ -29,7 +29,12 @@ export default function AddMerchantForm({ isSaving = false, onCancel, onSubmit }
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
       nextErrors.email = 'Enter a valid email address.';
     }
-    if (!formData.phone.trim()) nextErrors.phone = 'Phone number is required.';
+    const rawDigits = formData.phone.replace(/^\+91/, '').replace(/\D/g, '');
+    if (!formData.phone.trim()) {
+      nextErrors.phone = 'Phone number is required.';
+    } else if (!/^[1-9]\d{9}$/.test(rawDigits)) {
+      nextErrors.phone = 'Enter a valid 10-digit phone number.';
+    }
     if (!formData.businessAddress.trim()) nextErrors.businessAddress = 'Business address is required.';
     if (!formData.city.trim()) nextErrors.city = 'City is required.';
     if (!formData.businessCategory) nextErrors.businessCategory = 'Business category is required.';
@@ -43,7 +48,7 @@ export default function AddMerchantForm({ isSaving = false, onCancel, onSubmit }
       businessName: formData.businessName.trim(),
       ownerName: formData.ownerName.trim(),
       email: formData.email.trim(),
-      phone: `+91 ${formData.phone.trim()}`,
+      phone: `+91${rawDigits}`,
       businessAddress: formData.businessAddress.trim(),
       city: formData.city.trim(),
       businessCategory: formData.businessCategory,
@@ -152,19 +157,17 @@ export default function AddMerchantForm({ isSaving = false, onCancel, onSubmit }
           <label htmlFor="add-m-city" className="block text-xs font-medium text-[#0F172A]">
             City <span className="text-[#DC2626]">*</span>
           </label>
-          <input
+          <select
             id="add-m-city"
-            list="add-merchant-city-options"
             value={formData.city}
             onChange={(e) => handleChange('city', e.target.value)}
-            placeholder="Enter or select city"
-            className="mt-1.5 w-full rounded-lg border border-[#E2E8F0] px-3 py-2 text-[13px] text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20"
-          />
-          <datalist id="add-merchant-city-options">
+            className="mt-1.5 w-full rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2 text-[13px] text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20"
+          >
+            <option value="">Select city</option>
             {MERCHANT_CITIES.map((city) => (
-              <option key={city} value={city} />
+              <option key={city} value={city}>{city}</option>
             ))}
-          </datalist>
+          </select>
           {errors.city && <p className="mt-1 text-xs text-[#DC2626]">{errors.city}</p>}
         </div>
 

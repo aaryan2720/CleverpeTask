@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import {
   createLender,
@@ -7,12 +7,17 @@ import {
   updateLender,
 } from './lenderService';
 
-export function useLenders({ onSaved, onDeactivated, onDeactivateError }) {
+export function useLenders({ search = '', lenderCode = '', onSaved, onDeactivated, onDeactivateError }) {
   const queryClient = useQueryClient();
 
   const lendersQuery = useQuery({
-    queryKey: ['lenders'],
-    queryFn: () => getAllLenders(),
+    queryKey: ['lenders', search, lenderCode],
+    queryFn: () =>
+      getAllLenders({
+        search: search || undefined,
+        lender_id: lenderCode || undefined,
+      }),
+    placeholderData: keepPreviousData,
   });
 
   const saveMutation = useMutation({

@@ -67,7 +67,7 @@ export default function RecentOrdersCard({ orders = [], isLoading = false }) {
             Recent Orders
           </h2>
           <p className="mt-1 text-[13px] text-[#64748B]">
-            Latest financing transactions across CleverPe merchants
+            Latest financing transactions across teamB merchants
           </p>
         </div>
         <Link

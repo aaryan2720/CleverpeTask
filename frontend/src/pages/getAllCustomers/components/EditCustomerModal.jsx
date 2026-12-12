@@ -43,7 +43,12 @@ export default function EditCustomerModal({
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
       nextErrors.email = 'Enter a valid email address.';
     }
-    if (!formData.phone.trim()) nextErrors.phone = 'Phone number is required.';
+    const rawDigits = formData.phone.replace(/^\+91/, '').replace(/\D/g, '');
+    if (!formData.phone.trim()) {
+      nextErrors.phone = 'Phone number is required.';
+    } else if (!/^[1-9]\d{9}$/.test(rawDigits)) {
+      nextErrors.phone = 'Phone number must be exactly 10 digits.';
+    }
     if (!formData.city.trim()) nextErrors.city = 'City is required.';
     if (!formData.address.trim()) nextErrors.address = 'Address is required.';
 
@@ -55,7 +60,7 @@ export default function EditCustomerModal({
     onSubmit({
       fullName: formData.fullName.trim(),
       email: formData.email.trim(),
-      phone: formData.phone.trim(),
+      phone: `+91${rawDigits}`,
       city: formData.city.trim(),
       address: formData.address.trim(),
     });
@@ -148,16 +153,17 @@ export default function EditCustomerModal({
 
             <div>
               <label htmlFor="cust-phone" className="block text-xs font-medium text-[#0F172A]">
-                Phone <span className="text-[#DC2626]">*</span>
+                Phone (10 digits) <span className="text-[#DC2626]">*</span>
               </label>
               <div className="relative mt-1.5">
                 <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
                 <input
                   id="cust-phone"
                   type="tel"
+                  maxLength={13}
                   value={formData.phone}
                   onChange={(e) => handleChange('phone', e.target.value)}
-                  placeholder="+91 XXXXX XXXXX"
+                  placeholder="10-digit mobile number"
                   className="w-full rounded-lg border border-[#E2E8F0] py-2 pr-3 pl-9 text-[13px] text-[#0F172A] tabular-nums focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20"
                 />
               </div>
@@ -170,14 +176,17 @@ export default function EditCustomerModal({
               </label>
               <div className="relative mt-1.5">
                 <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
-                <input
+                <select
                   id="cust-city"
-                  type="text"
                   value={formData.city}
                   onChange={(e) => handleChange('city', e.target.value)}
-                  placeholder="Enter city"
-                  className="w-full rounded-lg border border-[#E2E8F0] py-2 pr-3 pl-9 text-[13px] text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20"
-                />
+                  className="w-full rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] py-2 pr-3 pl-9 text-[13px] text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20"
+                >
+                  <option value="">Select city</option>
+                  {['Mumbai', 'Bengaluru', 'Delhi', 'Hyderabad', 'Pune', 'Chennai', 'Kolkata', 'Ahmedabad', 'Jaipur', 'Surat', 'Lucknow', 'Kochi'].map((city) => (
+                    <option key={city} value={city}>{city}</option>
+                  ))}
+                </select>
               </div>
               {errors.city && <p className="mt-1 text-xs text-[#DC2626]">{errors.city}</p>}
             </div>

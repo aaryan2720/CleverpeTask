@@ -43,7 +43,7 @@ app.get('/api-docs.json', (req, res) => res.json(swaggerSpec));
 app.get('/health', (req, res) => {
     res.status(200).json({
         success: true,
-        message: 'CleverPe Backend is running',
+        message: 'teamB Backend is running',
         timestamp: new Date().toISOString(),
         environment: process.env.NODE_ENV || 'development'
     });
@@ -66,7 +66,7 @@ const startServer = async () => {
         await connectDB();
 
         app.listen(PORT, () => {
-            console.log(`CleverPe Backend running on port ${PORT}`);
+            console.log(`teamB Backend running on port ${PORT}`);
             console.log(`Health check: http://localhost:${PORT}/health`);
         });
     } catch (error) {

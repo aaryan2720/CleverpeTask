@@ -1,8 +1,8 @@
 # Admin DashBoard
 
-CleverPe is a full-stack internal operations and analytics platform for managing **Merchants**, **Customers**, **Lenders**, **EMI/Financing Orders**, **Settlements**, and **Financial Reports**.
+teamB is a full-stack internal operations and analytics platform for managing **Merchants**, **Customers**, **Lenders**, **EMI/Financing Orders**, **Settlements**, and **Financial Reports**.
 
-- **Design Reference (Figma):** [cleverpe_task Figma Design](https://www.figma.com/design/UGMKjjtHkPcPiKZLHzgk5U/cleverpe_task?node-id=0-1&t=DuZt6N9KTZLwsImg-1)
+- **Design Reference (Figma):** [teamB_task Figma Design](https://www.figma.com/design/UGMKjjtHkPcPiKZLHzgk5U/teamB_task?node-id=0-1&t=DuZt6N9KTZLwsImg-1)
 - **Detailed Documentation:**
   - [Architecture & Thought Process](docs/architecture.md)
   - [Database Schema & ERD](docs/database-erd.md)
@@ -22,7 +22,7 @@ CleverPe is a full-stack internal operations and analytics platform for managing
 4. **Structured Date-Range Filtering (`startDate` / `endDate`)**
    Instead of passing ambiguous preset strings (`"this_month"`, `"this_week"`), frontend filters resolve ranges into explicit `{ startDate, endDate }` ISO date boundaries so dashboard analytics, orders, and settlement reports stay consistent across timezones and custom date selections.
 5. **HTTP-Only Cookie JWT Authentication**
-   Login issues a JWT stored in an HTTP-only cookie (`cleverpe_token` / cookie-parser + `credentials: true` in Axios) rather than exposing tokens in `localStorage`, protecting session credentials from XSS while supporting `/api/auth/me` session hydration.
+   Login issues a JWT stored in an HTTP-only cookie (`teamB_token` / cookie-parser + `credentials: true` in Axios) rather than exposing tokens in `localStorage`, protecting session credentials from XSS while supporting `/api/auth/me` session hydration.
 6. **Time-Distributed Seeding for Realistic Analytics**
    `backend/seed/seed.js` seeds 50 customers, 25 merchants (each with at least 6 items and at least 25 orders), and 25 lenders distributed across a multi-week window (over a month) rather than a single timestamp, enabling meaningful trend charts, date filters, and settlement distributions.
 
@@ -30,7 +30,7 @@ CleverPe is a full-stack internal operations and analytics platform for managing
 
 ## Database Entity-Relationship Diagram (ERD)
 
-![CleverPe ERD](docs/erd.jpg)
+![teamB ERD](docs/erd.jpg)
 
 ### Core Collections & Embedded Subdocuments
 - **`USER`**: Platform users (`name`, `email`, `passwordHash`, `role`, `accountStatus`, `lastLoginAt`, audit fields).
@@ -50,7 +50,7 @@ See [docs/database-erd.md](docs/database-erd.md) for full field-level documentat
 ## Folder Structure
 
 ```text
-CleverpeTask/
+teamBTask/
 ├── Readme.md
 ├── docs/
 │   ├── architecture.md
@@ -103,7 +103,7 @@ CleverpeTask/
         │   └── queryClient.js
         ├── assets/
         │   └── logo/
-        │       └── cleverpe-logo.svg
+        │       └── teamB-logo.svg
         ├── components/             # Shared UI: Badge, Button, Card, CustomDateCalendar,
         │                           # Error, Grid, Pagination, SearchInput, Table,
         │                           # DeleteOrderModal, ProtectedRoute, StatusBadge
@@ -168,7 +168,7 @@ Create `backend/.env` based on `backend/.env.example`:
 ```env
 PORT=5000
 NODE_ENV=development
-MONGODB_URI=mongodb://localhost:27017/cleverpe
+MONGODB_URI=mongodb://localhost:27017/teamB
 CLIENT_URL=http://localhost:5173
 JWT_SECRET=your_jwt_secret_here
 JWT_EXPIRES_IN=7d

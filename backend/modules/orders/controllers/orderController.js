@@ -1,7 +1,9 @@
 const mongoose = require('mongoose');
 const Order = require('../../../models/Order');
 const Merchant = require('../../../models/Merchant');
+const Customer = require('../../../models/Customer');
 const Lender = require('../../../models/Lender');
+const Item = require('../../../models/Item');
 const { resolveDateRanges } = require('../../utils/dateUtils');
 const {
     UI_TO_ORDER_STATUS,
@@ -69,36 +71,23 @@ const getAllOrders = async (req, res) => {
             if (mongoose.Types.ObjectId.isValid(merchant)) {
                 match.merchantId = new mongoose.Types.ObjectId(merchant);
             } else {
+                const escapedMerchant = merchant.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
                 const matchedMerchants = await Merchant.find({
-                    businessName: { $regex: `^${merchant.trim()}$`, $options: 'i' }
+                    isDeleted: false,
+                    businessName: { $regex: `^${escapedMerchant}$`, $options: 'i' }
                 }).select('_id');
                 match.merchantId = { $in: matchedMerchants.map((m) => m._id) };
             }
         }
 
-        const [docs, allStats, merchantNames] = await Promise.all([
+        const [docs, merchantNames] = await Promise.all([
             Order.find(match)
                 .populate('customerId', 'fullName email phone city address')
                 .populate('merchantId', 'businessName ownerName city businessCategory')
                 .populate('settlement.lenderId', 'lenderName lenderCode')
                 .sort({ orderDate: -1 })
                 .lean(),
-            Order.aggregate([
-                {
-                    $group: {
-                        _id: null,
-                        totalOrders: { $sum: 1 },
-                        completedOrders: {
-                            $sum: { $cond: [{ $eq: ['$orderStatus', 'DELIVERED'] }, 1, 0] }
-                        },
-                        pendingOrders: {
-                            $sum: { $cond: [{ $eq: ['$orderStatus', 'PLACED'] }, 1, 0] }
-                        },
-                        totalValuePaise: { $sum: '$totalAmount' }
-                    }
-                }
-            ]),
-            Merchant.distinct('businessName')
+            Merchant.distinct('businessName', { isDeleted: false })
         ]);
 
         let orders = docs.map(formatOrderDoc);
@@ -115,13 +104,9 @@ const getAllOrders = async (req, res) => {
         const startIdx = (pageNum - 1) * limitNum;
         const pagedOrders = orders.slice(startIdx, startIdx + limitNum);
 
-        const agg = allStats[0] || {
-            totalOrders: 0,
-            completedOrders: 0,
-            pendingOrders: 0,
-            totalValuePaise: 0
-        };
-        const totalOrders = agg.totalOrders;
+        const completedOrders = orders.filter((o) => o.orderStatus === 'Completed').length;
+        const pendingOrders = orders.filter((o) => o.orderStatus === 'Pending').length;
+        const totalValue = orders.reduce((sum, o) => sum + (Number(o.orderAmount) || 0), 0);
 
         return res.status(200).json({
             success: true,
@@ -130,15 +115,15 @@ const getAllOrders = async (req, res) => {
                 totalCount: totalFiltered,
                 merchants: merchantNames.filter(Boolean).sort(),
                 metrics: {
-                    totalOrders,
-                    completedOrders: agg.completedOrders,
-                    pendingOrders: agg.pendingOrders,
-                    totalValue: paiseToRupees(agg.totalValuePaise),
-                    completionRate: totalOrders
-                        ? ((agg.completedOrders / totalOrders) * 100).toFixed(1)
+                    totalOrders: totalFiltered,
+                    completedOrders,
+                    pendingOrders,
+                    totalValue,
+                    completionRate: totalFiltered
+                        ? ((completedOrders / totalFiltered) * 100).toFixed(1)
                         : '0.0',
-                    pendingRate: totalOrders
-                        ? ((agg.pendingOrders / totalOrders) * 100).toFixed(1)
+                    pendingRate: totalFiltered
+                        ? ((pendingOrders / totalFiltered) * 100).toFixed(1)
                         : '0.0'
                 }
             }
@@ -305,8 +290,195 @@ const deleteOrder = async (req, res) => {
     }
 };
 
+// GET /api/orders/form-options
+const getOrderFormOptions = async (_req, res) => {
+    try {
+        const [customers, merchants, lenders, items] = await Promise.all([
+            Customer.find({ isDeleted: false, status: 'ACTIVE' })
+                .select('fullName email phone city')
+                .sort({ fullName: 1 })
+                .lean(),
+            Merchant.find({ isDeleted: false, status: 'ACTIVE' })
+                .select('businessName city businessCategory')
+                .sort({ businessName: 1 })
+                .lean(),
+            Lender.find({ isDeleted: false, status: 'ACTIVE' })
+                .select('lenderName lenderCode')
+                .sort({ lenderName: 1 })
+                .lean(),
+            Item.find({ isDeleted: false, status: 'ACTIVE' })
+                .select('itemName itemCode merchantId price stock')
+                .sort({ itemName: 1 })
+                .lean()
+        ]);
+
+        return res.status(200).json({
+            success: true,
+            data: {
+                customers,
+                merchants,
+                lenders,
+                items: items.map((it) => ({
+                    ...it,
+                    priceRupees: paiseToRupees(it.price)
+                }))
+            }
+        });
+    } catch (error) {
+        console.error('Get order form options error:', error);
+        return res.status(500).json({
+            success: false,
+            message: 'Failed to load order form options'
+        });
+    }
+};
+
+// POST /api/orders
+const createOrder = async (req, res) => {
+    try {
+        const {
+            customerId,
+            merchantId,
+            lenderId,
+            items,
+            schemeName = 'Standard EMI',
+            tenureMonths = 6,
+            downPayment = 0,
+            orderStatus = 'Pending',
+            settlementStatus = 'Pending',
+            orderDate
+        } = req.body;
+
+        if (!mongoose.Types.ObjectId.isValid(customerId) || !mongoose.Types.ObjectId.isValid(merchantId) || !mongoose.Types.ObjectId.isValid(lenderId)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Valid customer, merchant, and lender are required.'
+            });
+        }
+
+        if (!Array.isArray(items) || items.length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'At least one order item is required.'
+            });
+        }
+
+        const resolvedItems = [];
+        for (const rawItem of items) {
+            const qty = Math.max(1, parseInt(rawItem.quantity, 10) || 1);
+            const unitPricePaise = rupeesToPaise(rawItem.unitPrice);
+            if (!unitPricePaise || unitPricePaise < 1) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Each item must have a valid unit price greater than 0.'
+                });
+            }
+
+            let resolvedItemId = rawItem.itemId;
+            let resolvedItemName = String(rawItem.itemName || '').trim();
+
+            if (resolvedItemId && mongoose.Types.ObjectId.isValid(resolvedItemId)) {
+                const dbItem = await Item.findById(resolvedItemId).select('itemName').lean();
+                if (!resolvedItemName && dbItem) {
+                    resolvedItemName = dbItem.itemName;
+                }
+            } else {
+                if (!resolvedItemName) {
+                    return res.status(400).json({
+                        success: false,
+                        message: 'Item name is required.'
+                    });
+                }
+                const autoCode = `ITM-${Date.now().toString().slice(-6)}-${Math.floor(100 + Math.random() * 900)}`;
+                const createdItem = await Item.create({
+                    itemCode: autoCode,
+                    itemName: resolvedItemName,
+                    merchantId,
+                    price: unitPricePaise,
+                    stock: 100,
+                    status: 'ACTIVE',
+                    createdBy: req.user?.id || null,
+                    updatedBy: req.user?.id || null
+                });
+                resolvedItemId = createdItem._id;
+            }
+
+            resolvedItems.push({
+                itemId: resolvedItemId,
+                itemName: resolvedItemName,
+                quantity: qty,
+                unitPrice: unitPricePaise,
+                subtotal: unitPricePaise * qty
+            });
+        }
+
+        const totalQuantity = resolvedItems.reduce((sum, it) => sum + it.quantity, 0);
+        const totalAmount = resolvedItems.reduce((sum, it) => sum + it.subtotal, 0);
+        const downPaymentPaise = Math.min(totalAmount, rupeesToPaise(downPayment));
+        const financedAmount = Math.max(0, totalAmount - downPaymentPaise);
+        const months = Math.max(1, parseInt(tenureMonths, 10) || 6);
+        const monthlyEmi = Math.round(financedAmount / months);
+
+        let generatedOrderId = `ORD-${Math.floor(100000 + Math.random() * 900000)}`;
+        while (await Order.exists({ orderId: generatedOrderId })) {
+            generatedOrderId = `ORD-${Math.floor(100000 + Math.random() * 900000)}`;
+        }
+
+        const dbOrderStatus = UI_TO_ORDER_STATUS[orderStatus] || 'PLACED';
+        const dbSettlementStatus = UI_TO_SETTLEMENT_STATUS[settlementStatus] || 'PENDING';
+
+        const created = await Order.create({
+            orderId: generatedOrderId,
+            customerId,
+            merchantId,
+            items: resolvedItems,
+            totalQuantity,
+            totalAmount,
+            emiDetails: {
+                schemeName: String(schemeName).trim() || 'Standard EMI',
+                tenureMonths: months,
+                monthlyEmi,
+                downPayment: downPaymentPaise,
+                financedAmount
+            },
+            settlement: {
+                lenderId,
+                merchantId,
+                paymentAmount: totalAmount,
+                paymentStatus: dbSettlementStatus,
+                settlementDate: dbSettlementStatus === 'PAID' ? new Date() : null,
+                deductions: 0
+            },
+            orderStatus: dbOrderStatus,
+            orderDate: orderDate ? new Date(orderDate) : new Date(),
+            createdBy: req.user?.id || null,
+            updatedBy: req.user?.id || null
+        });
+
+        const populated = await Order.findById(created._id)
+            .populate('customerId', 'fullName email phone city address')
+            .populate('merchantId', 'businessName ownerName city businessCategory')
+            .populate('settlement.lenderId', 'lenderName lenderCode')
+            .lean();
+
+        return res.status(201).json({
+            success: true,
+            message: 'Order created successfully',
+            data: formatOrderDoc(populated)
+        });
+    } catch (error) {
+        console.error('Create order error:', error);
+        return res.status(500).json({
+            success: false,
+            message: error.message || 'Failed to create order'
+        });
+    }
+};
+
 module.exports = {
     getAllOrders,
+    getOrderFormOptions,
+    createOrder,
     getOrderById,
     updateOrder,
     deleteOrder
