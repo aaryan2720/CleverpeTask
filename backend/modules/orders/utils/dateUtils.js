@@ -2,6 +2,14 @@ const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const DEFAULT_RANGE_DAYS = 30;
 
+const normalizeQueryParam = (value) => {
+    if (typeof value === 'string') {
+        const trimmed = value.trim();
+        return trimmed === '' ? undefined : trimmed;
+    }
+    return value;
+};
+
 /**
  * Check whether a string matches YYYY-MM-DD and represents a valid calendar date.
  */
@@ -52,22 +60,27 @@ const parseBoundaryDate = (value, isEnd = false) => {
 
 /**
  * Resolve current [start, end] and immediately preceding [prevStart, prevEnd] UTC windows.
+ * Supports both snake_case (start_date, end_date) and camelCase (startDate, endDate).
  */
-const resolveDateRanges = ({ startDate, endDate, range } = {}) => {
+const resolveDateRanges = ({ startDate, endDate, start_date, end_date, range } = {}) => {
+    const rawStart = normalizeQueryParam(start_date) ?? normalizeQueryParam(startDate);
+    const rawEnd = normalizeQueryParam(end_date) ?? normalizeQueryParam(endDate);
+    const normalizedRange = normalizeQueryParam(range);
+
     let start;
     let end;
 
-    if (startDate !== undefined) {
-        start = parseBoundaryDate(startDate, false);
+    if (rawStart !== undefined) {
+        start = parseBoundaryDate(rawStart, false);
         if (!start) {
-            return { error: 'Invalid startDate format. Use YYYY-MM-DD or ISO date.' };
+            return { error: 'Invalid start_date format. Use YYYY-MM-DD or ISO date.' };
         }
     }
 
-    if (endDate !== undefined) {
-        end = parseBoundaryDate(endDate, true);
+    if (rawEnd !== undefined) {
+        end = parseBoundaryDate(rawEnd, true);
         if (!end) {
-            return { error: 'Invalid endDate format. Use YYYY-MM-DD or ISO date.' };
+            return { error: 'Invalid end_date format. Use YYYY-MM-DD or ISO date.' };
         }
     }
 
@@ -81,8 +94,8 @@ const resolveDateRanges = ({ startDate, endDate, range } = {}) => {
         ));
 
         let days = DEFAULT_RANGE_DAYS;
-        if (range === 'today') days = 1;
-        else if (range === 'week') days = 7;
+        if (normalizedRange === 'today') days = 1;
+        else if (normalizedRange === 'week') days = 7;
 
         start = new Date(end.getTime() - days * MS_PER_DAY + 1);
     } else if (start && !end) {
@@ -98,7 +111,7 @@ const resolveDateRanges = ({ startDate, endDate, range } = {}) => {
     }
 
     if (start > end) {
-        return { error: 'startDate cannot be greater than endDate.' };
+        return { error: 'start_date cannot be greater than end_date.' };
     }
 
     const periodMs = end.getTime() - start.getTime() + 1;
@@ -114,4 +127,3 @@ module.exports = {
     parseBoundaryDate,
     resolveDateRanges
 };
-

@@ -37,8 +37,7 @@ const allocatePercentagesTo100 = (counts, total) => {
  */
 const getLenderFinanceMix = async (req, res) => {
     try {
-        const { startDate, endDate, range } = req.query;
-        const resolved = resolveDateRanges({ startDate, endDate, range });
+        const resolved = resolveDateRanges(req.query);
 
         if (resolved.error) {
             return res.status(400).json({

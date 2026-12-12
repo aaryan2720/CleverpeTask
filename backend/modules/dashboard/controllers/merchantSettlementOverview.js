@@ -59,9 +59,9 @@ const validateOptionalEntityId = async (Model, id, label) => {
  */
 const getMerchantSettlementOverview = async (req, res) => {
     try {
-        const { startDate, endDate, range, merchantId, lenderId } = req.query;
+        const { merchantId, lenderId } = req.query;
 
-        const resolvedDates = resolveDateRanges({ startDate, endDate, range });
+        const resolvedDates = resolveDateRanges(req.query);
         if (resolvedDates.error) {
             return res.status(400).json({
                 success: false,
