@@ -1,11 +1,10 @@
+
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 
-const {
-    login,
-    logout,
-    getMe
-} = require('../controllers/authController');
+const login = require('../controllers/loginController');
+const logout = require('../controllers/logoutController');
+const getMe = require('../controllers/getMeController');
 
 const { protect } = require('../../../middlewares/authMiddleware');
 
@@ -55,6 +54,7 @@ const loginLimiter = rateLimit({
  *         description: Invalid credentials
  */
 router.post('/login', loginLimiter, login);
+
 /**
  * @swagger
  * /api/auth/logout:
@@ -67,6 +67,7 @@ router.post('/login', loginLimiter, login);
  *         description: Logout successful.
  */
 router.post('/logout', logout);
+
 /**
  * @swagger
  * /api/auth/me:

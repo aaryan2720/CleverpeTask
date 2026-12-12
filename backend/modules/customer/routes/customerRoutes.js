@@ -1,14 +1,12 @@
 
 const express = require('express');
 
-const {
-    createCustomer,
-    getAllCustomers,
-    getCustomerById,
-    updateCustomer,
-    deleteCustomer,
-    getCustomerOrders
-} = require('../controllers/customerController');
+const createCustomer = require('../controllers/createCustomerController');
+const getAllCustomers = require('../controllers/getAllCustomersController');
+const getCustomerById = require('../controllers/getCustomerByIdController');
+const updateCustomer = require('../controllers/updateCustomerController');
+const deleteCustomer = require('../controllers/deleteCustomerController');
+const getCustomerOrders = require('../controllers/getCustomerOrdersController');
 
 const {
     protect,
@@ -17,8 +15,9 @@ const {
 
 const router = express.Router();
 
-// All customer routes require Admin authentication
+// All customer routes require Admin authentication.
 router.use(protect, adminOnly);
+
 /**
  * @swagger
  * tags:
@@ -41,6 +40,7 @@ router.use(protect, adminOnly);
  *         description: Validation error
  */
 router.post('/', createCustomer);
+
 /**
  * @swagger
  * /api/customers:
@@ -55,19 +55,17 @@ router.post('/', createCustomer);
  *         schema:
  *           type: integer
  *           default: 1
- *         description: Page number.
  *       - in: query
  *         name: limit
  *         schema:
  *           type: integer
  *           default: 10
  *           maximum: 100
- *         description: Number of customers per page.
  *       - in: query
  *         name: search
  *         schema:
  *           type: string
- *         description: Search by name, email, phone, or city.
+ *         description: Search by name, email, phone, or exact customer ID.
  *       - in: query
  *         name: status
  *         schema:
@@ -77,11 +75,26 @@ router.post('/', createCustomer);
  *         name: city
  *         schema:
  *           type: string
+ *       - in: query
+ *         name: dateFrom
+ *         schema:
+ *           type: string
+ *           format: date
+ *       - in: query
+ *         name: dateTo
+ *         schema:
+ *           type: string
+ *           format: date
+ *       - in: query
+ *         name: sortBy
+ *         schema:
+ *           type: string
+ *           enum: [newest, oldest, name_asc, name_desc]
  *     responses:
  *       200:
  *         description: Customers fetched successfully with pagination.
  *       400:
- *         description: Invalid status filter.
+ *         description: Invalid filter.
  *       401:
  *         description: Unauthorized.
  *       403:
@@ -156,12 +169,13 @@ router.get('/:id', getCustomerById);
  *         description: Customer not found
  */
 router.put('/:id', updateCustomer);
+
 /**
  * @swagger
  * /api/customers/{id}:
  *   delete:
  *     summary: Delete customer
- *     description: Soft deletes a customer. The customer record is retained in the database.
+ *     description: Soft deletes a customer.
  *     tags: [Customers]
  *     security:
  *       - cookieAuth: []

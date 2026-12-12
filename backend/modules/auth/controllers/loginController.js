@@ -1,3 +1,4 @@
+
 const bcrypt = require('bcrypt');
 const User = require('../../../models/User');
 const generateToken = require('../utils/tokenUtils');
@@ -83,55 +84,4 @@ const login = async (req, res) => {
     }
 };
 
-// POST /api/auth/logout
-const logout = async (req, res) => {
-    await res.clearCookie(COOKIE_NAME, {
-        httpOnly: true,
-        secure: process.env.COOKIE_SECURE === 'true',
-        sameSite: process.env.COOKIE_SAME_SITE || 'lax',
-        path: '/'
-    });
-
-    return res.status(200).json({
-        success: true,
-        message: 'Logout successful'
-    });
-};
-
-// GET /api/auth/me
-const getMe = async (req, res) => {
-    try {
-        const user = await User.findById(req.user.id);
-
-        if (!user || user.accountStatus !== 'ACTIVE') {
-            return res.status(401).json({
-                success: false,
-                message: 'Unauthorized'
-            });
-        }
-
-        return res.status(200).json({
-            success: true,
-            user: {
-                id: user._id,
-                name: user.name,
-                email: user.email,
-                role: user.role
-            }
-        });
-
-    } catch (error) {
-        console.error('Get current user error:', error);
-
-        return res.status(500).json({
-            success: false,
-            message: 'Internal server error'
-        });
-    }
-};
-
-module.exports = {
-    login,
-    logout,
-    getMe
-};
+module.exports = login;

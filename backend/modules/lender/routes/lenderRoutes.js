@@ -1,13 +1,11 @@
 
 const express = require('express');
 
-const {
-    createLender,
-    getAllLenders,
-    getLenderById,
-    updateLender,
-    deleteLender
-} = require('../controllers/lenderController');
+const createLender = require('../controllers/createLenderController');
+const getAllLenders = require('../controllers/getAllLendersController');
+const getLenderById = require('../controllers/getLenderByIdController');
+const updateLender = require('../controllers/updateLenderController');
+const deleteLender = require('../controllers/deleteLenderController');
 
 const {
     protect,

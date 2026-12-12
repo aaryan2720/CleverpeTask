@@ -1,13 +1,11 @@
 
 const express = require('express');
+const createMerchant = require('../controllers/createMerchantController');
+const getAllMerchants = require('../controllers/getAllMerchantsController');
+const getMerchantById = require('../controllers/getMerchantByIdController');
+const updateMerchant = require('../controllers/updateMerchantController');
+const deleteMerchant = require('../controllers/deleteMerchantController');
 
-const {
-    createMerchant,
-    getAllMerchants,
-    getMerchantById,
-    updateMerchant,
-    deleteMerchant
-} = require('../controllers/merchantController');
 
 const {
     protect,

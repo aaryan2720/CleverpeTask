@@ -47,7 +47,7 @@ app.use('/api/merchants', merchantRoutes);
 app.use('/api/customers', customerRoutes);
 app.use('/api/lenders', lenderRoutes);
 app.use('/api/dashboard', dashboardRoutes);
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
 // Start server after database connection
 const PORT = process.env.PORT || 5000;
 
