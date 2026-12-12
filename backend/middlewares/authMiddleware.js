@@ -1,9 +1,22 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
+const extractToken = (req) => {
+    if (req.cookies?.teamB_token) {
+        return req.cookies.teamB_token;
+    }
+
+    const authHeader = req.headers?.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+        return authHeader.slice(7).trim();
+    }
+
+    return null;
+};
+
 const protect = async (req, res, next) => {
     try {
-        const token = req.cookies?.teamB_token;
+        const token = extractToken(req);
 
         if (!token) {
             return res.status(401).json({

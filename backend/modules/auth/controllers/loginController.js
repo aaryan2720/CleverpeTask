@@ -2,16 +2,7 @@
 const bcrypt = require('bcrypt');
 const User = require('../../../models/User');
 const generateToken = require('../utils/tokenUtils');
-
-const COOKIE_NAME = 'teamB_token';
-
-const cookieOptions = {
-    httpOnly: true,
-    secure: process.env.COOKIE_SECURE === 'true',
-    sameSite: process.env.COOKIE_SAME_SITE || 'lax',
-    path: '/',
-    maxAge: 7 * 24 * 60 * 60 * 1000
-};
+const { COOKIE_NAME, getCookieOptions } = require('../utils/cookieOptions');
 
 // POST /api/auth/login
 const login = async (req, res) => {
@@ -61,11 +52,12 @@ const login = async (req, res) => {
         user.lastLoginAt = new Date();
         await user.save();
 
-        res.cookie(COOKIE_NAME, token, cookieOptions);
+        res.cookie(COOKIE_NAME, token, getCookieOptions());
 
         return res.status(200).json({
             success: true,
             message: 'Login successful',
+            token,
             user: {
                 id: user._id,
                 name: user.name,

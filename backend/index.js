@@ -23,14 +23,27 @@ const orderRoutes = require('./modules/orders/routes/orderRoutes');
 
 // Initialize Express
 const app = express();
+app.set('trust proxy', 1);
 
 // Basic middleware
 app.use(helmet());
 app.use(express.json());
 
 // CORS configuration
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
 app.use(cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin: (origin, callback) => {
+        if (!origin) return callback(null, true);
+        const normalized = origin.replace(/\/+$/, '');
+        if (allowedOrigins.includes(normalized)) {
+            return callback(null, true);
+        }
+        return callback(new Error('Not allowed by CORS'));
+    },
     credentials: true
 }));
 app.use(cookieParser());

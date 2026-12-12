@@ -1,14 +1,9 @@
 
-const COOKIE_NAME = 'teamB_token';
+const { COOKIE_NAME, getCookieOptions } = require('../utils/cookieOptions');
 
 // POST /api/auth/logout
 const logout = async (req, res) => {
-    await res.clearCookie(COOKIE_NAME, {
-        httpOnly: true,
-        secure: process.env.COOKIE_SECURE === 'true',
-        sameSite: process.env.COOKIE_SAME_SITE || 'lax',
-        path: '/'
-    });
+    res.clearCookie(COOKIE_NAME, getCookieOptions({ includeMaxAge: false }));
 
     return res.status(200).json({
         success: true,
