@@ -1,5 +1,6 @@
 
 const Customer = require('../../../models/Customer');
+const { resolveDateRanges } = require('../../utils/dateUtils');
 
 // GET /api/customers
 const getAllCustomers = async (req, res) => {
@@ -69,48 +70,24 @@ const getAllCustomers = async (req, res) => {
         }
 
         // Registration date filter.
+        // If neither date is supplied, all registration dates are included.
         if (dateFrom || dateTo) {
-            const registrationDateFilter = {};
+            const dateResult = resolveDateRanges({
+                startDate: dateFrom,
+                endDate: dateTo
+            });
 
-            if (dateFrom) {
-                const fromDate = new Date(`${dateFrom}T00:00:00.000Z`);
-
-                if (Number.isNaN(fromDate.getTime())) {
-                    return res.status(400).json({
-                        success: false,
-                        message: 'Invalid dateFrom value. Use YYYY-MM-DD.'
-                    });
-                }
-
-                registrationDateFilter.$gte = fromDate;
-            }
-
-            if (dateTo) {
-                const toDate = new Date(`${dateTo}T00:00:00.000Z`);
-
-                if (Number.isNaN(toDate.getTime())) {
-                    return res.status(400).json({
-                        success: false,
-                        message: 'Invalid dateTo value. Use YYYY-MM-DD.'
-                    });
-                }
-
-                toDate.setUTCDate(toDate.getUTCDate() + 1);
-                registrationDateFilter.$lt = toDate;
-            }
-
-            if (
-                registrationDateFilter.$gte &&
-                registrationDateFilter.$lt &&
-                registrationDateFilter.$gte >= registrationDateFilter.$lt
-            ) {
+            if (dateResult.error) {
                 return res.status(400).json({
                     success: false,
-                    message: 'dateFrom cannot be later than dateTo.'
+                    message: dateResult.error
                 });
             }
 
-            filter.registrationDate = registrationDateFilter;
+            filter.registrationDate = {
+                $gte: dateResult.start,
+                $lte: dateResult.end
+            };
         }
 
         // Sorting.

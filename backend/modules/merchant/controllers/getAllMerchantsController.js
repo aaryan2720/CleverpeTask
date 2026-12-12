@@ -1,5 +1,6 @@
 
 const Merchant = require('../../../models/Merchant');
+const { resolveDateRanges } = require('../../utils/dateUtils');
 
 // GET /api/merchants
 const getAllMerchants = async (req, res) => {
@@ -8,7 +9,6 @@ const getAllMerchants = async (req, res) => {
             search,
             category,
             city,
-            dateRange = 'all_time',
             dateFrom,
             dateTo,
             sortBy = 'recently_added',
@@ -87,102 +87,23 @@ const getAllMerchants = async (req, res) => {
         }
 
         // 5. Date filter based on when merchant was added.
-        const now = new Date();
-        let startDate;
-        let endDate;
+        // If neither date is supplied, all merchant dates are included.
+        if (dateFrom || dateTo) {
+            const dateResult = resolveDateRanges({
+                startDate: dateFrom,
+                endDate: dateTo
+            });
 
-        switch (dateRange) {
-            case 'all_time':
-                break;
-
-            case 'today':
-                startDate = new Date(Date.UTC(
-                    now.getUTCFullYear(),
-                    now.getUTCMonth(),
-                    now.getUTCDate()
-                ));
-
-                endDate = new Date(startDate);
-                endDate.setUTCDate(endDate.getUTCDate() + 1);
-                break;
-
-            case 'this_week': {
-                startDate = new Date(Date.UTC(
-                    now.getUTCFullYear(),
-                    now.getUTCMonth(),
-                    now.getUTCDate()
-                ));
-
-                // Week starts on Monday.
-                const day = startDate.getUTCDay();
-                const daysFromMonday = (day + 6) % 7;
-
-                startDate.setUTCDate(
-                    startDate.getUTCDate() - daysFromMonday
-                );
-
-                endDate = new Date(startDate);
-                endDate.setUTCDate(endDate.getUTCDate() + 7);
-                break;
-            }
-
-            case 'this_month':
-                startDate = new Date(Date.UTC(
-                    now.getUTCFullYear(),
-                    now.getUTCMonth(),
-                    1
-                ));
-
-                endDate = new Date(Date.UTC(
-                    now.getUTCFullYear(),
-                    now.getUTCMonth() + 1,
-                    1
-                ));
-                break;
-
-            case 'custom':
-                if (!dateFrom || !dateTo) {
-                    return res.status(400).json({
-                        success: false,
-                        message: 'Both dateFrom and dateTo are required for a custom date range.'
-                    });
-                }
-
-                startDate = new Date(`${dateFrom}T00:00:00.000Z`);
-                endDate = new Date(`${dateTo}T00:00:00.000Z`);
-
-                if (
-                    Number.isNaN(startDate.getTime()) ||
-                    Number.isNaN(endDate.getTime())
-                ) {
-                    return res.status(400).json({
-                        success: false,
-                        message: 'Invalid date. Use YYYY-MM-DD format.'
-                    });
-                }
-
-                // Include the complete dateTo day.
-                endDate.setUTCDate(endDate.getUTCDate() + 1);
-
-                if (startDate >= endDate) {
-                    return res.status(400).json({
-                        success: false,
-                        message: 'dateFrom cannot be later than dateTo.'
-                    });
-                }
-                break;
-
-            default:
+            if (dateResult.error) {
                 return res.status(400).json({
                     success: false,
-                    message: 'Invalid dateRange. Use all_time, today, this_week, this_month, or custom.'
+                    message: dateResult.error
                 });
-        }
+            }
 
-        if (startDate && endDate) {
             filter.createdAt = {
-                $gte: startDate,
-                $lt: endDate
+                $gte: dateResult.start,
+                $lte: dateResult.end
             };
         }
 

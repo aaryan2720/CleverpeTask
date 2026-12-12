@@ -1,7 +1,7 @@
 const Order = require('../../../models/Order');
 const Merchant = require('../../../models/Merchant');
 const Customer = require('../../../models/Customer');
-const { resolveDateRanges } = require('../../orders/utils/dateUtils');
+const { resolveDateRanges } = require('../../utils/dateUtils');
 
 const calculateChangePercent = (current, previous) => {
     if (previous === 0) {
