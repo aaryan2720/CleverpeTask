@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Calendar, Check, ChevronDown, ChevronRight, FileSpreadsheet } from 'lucide-react';
 import CustomDateCalendar from '../../../components/CustomDateCalendar';
-import { formatShortDate } from '../utils/reportUtils';
 
 const PERIOD_OPTIONS = ['Today', 'This Week', 'This Month'];
 

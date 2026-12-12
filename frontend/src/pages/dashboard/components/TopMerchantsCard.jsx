@@ -38,7 +38,13 @@ export default function TopMerchantsCard({
                 <div className="h-2 w-full rounded-full bg-[#F1F5F9]" />
               </div>
             ))
-          : merchants.map((merchant, index) => {
+          : !merchants.length ? (
+              <div className="flex h-[200px] items-center justify-center rounded-lg border border-dashed border-[#E2E8F0] bg-[#F8FAFC] px-4 text-center">
+                <p className="text-[13px] text-[#64748B]">
+                  No merchant sales found for the selected period.
+                </p>
+              </div>
+            ) : merchants.map((merchant, index) => {
               const widthPct = Math.max(
                 Math.round(((merchant.sales || 0) / maxSales) * 100),
                 6

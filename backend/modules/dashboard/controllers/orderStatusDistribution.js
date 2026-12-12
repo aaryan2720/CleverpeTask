@@ -1,5 +1,5 @@
 const Order = require('../../../models/Order');
-const { resolveDateRanges } = require('../../orders/utils/dateUtils');
+const { resolveDateRanges } = require('../../utils/dateUtils');
 
 const STATUS_DISPLAY_CONFIG = [
     { status: 'DELIVERED', name: 'Completed', color: '#15803D' },

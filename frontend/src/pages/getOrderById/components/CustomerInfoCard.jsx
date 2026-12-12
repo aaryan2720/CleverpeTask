@@ -25,15 +25,6 @@ export default function CustomerInfoCard({ order }) {
 
         <div className="flex flex-col gap-[4px]">
           <span className="text-[12px] font-medium leading-[16px] tracking-[0.12px] text-[#64748b]">
-            Customer ID
-          </span>
-          <span className="font-mono text-[13px] font-medium leading-[18px] text-[#1d4ed8]">
-            {order.customerId}
-          </span>
-        </div>
-
-        <div className="flex flex-col gap-[4px]">
-          <span className="text-[12px] font-medium leading-[16px] tracking-[0.12px] text-[#64748b]">
             Phone Number
           </span>
           <span className="text-[14px] font-normal leading-[20px] text-[#0f172a]">

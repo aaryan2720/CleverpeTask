@@ -1,6 +1,6 @@
-# CleverPe Backend
+# teamB Backend
 
-Express and MongoDB backend for the CleverPe application. It provides admin authentication and APIs to manage customers, merchants, and lenders.
+Express and MongoDB backend for the teamB application. It provides admin authentication and APIs to manage customers, merchants, and lenders.
 
 ## Contents
 
@@ -55,7 +55,7 @@ The server connects to MongoDB before listening. Connection failures are logged 
 | `COOKIE_SECURE` | Enables the cookie `Secure` attribute when set to `true` | `false` |
 | `COOKIE_SAME_SITE` | Cookie `SameSite` value | `lax` |
 
-The authentication cookie is named `cleverpe_token`, is HTTP-only, and expires after seven days. For cross-site deployment, configure `CLIENT_URL`, `COOKIE_SECURE`, and `COOKIE_SAME_SITE` to match the frontend and HTTPS setup.
+The authentication cookie is named `teamB_token`, is HTTP-only, and expires after seven days. For cross-site deployment, configure `CLIENT_URL`, `COOKIE_SECURE`, and `COOKIE_SAME_SITE` to match the frontend and HTTPS setup.
 
 ## API reference
 
@@ -63,7 +63,7 @@ The default local server URL is `http://localhost:5000`. Requests and responses 
 
 ### Conventions and access control
 
-- Authentication uses the `cleverpe_token` cookie. Browser clients must send requests with credentials enabled.
+- Authentication uses the `teamB_token` cookie. Browser clients must send requests with credentials enabled.
 - Customer, merchant, and lender APIs require an authenticated admin. Missing or invalid authentication returns `401`; an authenticated non-admin receives `403`. The current `User` schema only permits the `ADMIN` role.
 - Login is rate limited to 10 attempts per 15 minutes.
 - Successful resource responses generally include `success: true` and put the resource or list in `data`. Errors generally include `success: false` and a `message`.
@@ -265,7 +265,7 @@ The script creates:
 | Items | 150 |
 | Orders | 625 |
 
-Seeded admin credentials are `admin@cleverpe.com` / `Admin@123` and `ops@cleverpe.com` / `Ops@1234`. These are for local/demo data only; replace or remove them before production use. Seeded order prices, EMI, and settlement amounts are in paise. The script prints a summary and disconnects from MongoDB when complete.
+Seeded admin credentials are `admin@teamB.com` / `Admin@123` and `ops@teamB.com` / `Ops@1234`. These are for local/demo data only; replace or remove them before production use. Seeded order prices, EMI, and settlement amounts are in paise. The script prints a summary and disconnects from MongoDB when complete.
 
 There is no `seed` npm script currently configured. `seed/README.md` contains an older `npm run seed` instruction; use `node seed/seed.js`.
 

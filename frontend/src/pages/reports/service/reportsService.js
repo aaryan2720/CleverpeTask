@@ -1,61 +1,93 @@
-import { getOrdersStore } from '../../getAllOrders/service/ordersMockData';
+import axiosInstance from '../../../api/axiosInstance';
 
-const REFERENCE_DATE = new Date('2026-12-10T23:59:59');
-
-function isWithinPeriod(orderDateStr, period, customRange) {
-  const date = new Date(`${orderDateStr}T00:00:00`);
-  if (Number.isNaN(date.getTime())) return false;
-
-  if (period === 'Today') {
-    return orderDateStr === '2026-12-10';
-  }
-  if (period === 'This Week') {
-    const diffDays = (REFERENCE_DATE - date) / (1000 * 60 * 60 * 24);
-    return diffDays >= 0 && diffDays <= 7;
-  }
-  if (period === 'This Month') {
-    return orderDateStr >= '2026-12-01' && orderDateStr <= '2026-12-31';
-  }
-  if (period === 'Custom' && customRange?.start && customRange?.end) {
-    return orderDateStr >= customRange.start && orderDateStr <= customRange.end;
-  }
-  return true;
-}
-
-export function fetchSettlementReport({
-  period = 'This Month',
-  customRange = { start: '2026-12-01', end: '2026-12-10' },
+/**
+ * Fetches settlement calculation overview and paginated settlement records
+ * using structured `{ startDate, endDate }` (`YYYY-MM-DD`).
+ */
+export async function fetchSettlementReport({
+  startDate = null,
+  endDate = null,
   search = '',
+  page = 1,
+  limit = 10,
 } = {}) {
-  const all = getOrdersStore();
-  const periodRecords = all.filter((o) => isWithinPeriod(o.orderDate, period, customRange));
+  const dateParams = {};
+  if (startDate) dateParams.startDate = startDate;
+  if (endDate) dateParams.endDate = endDate;
 
-  const q = search.trim().toLowerCase();
-  const filteredRecords = q
-    ? periodRecords.filter(
-        (r) =>
-          r.orderId.toLowerCase().includes(q) ||
-          r.merchantName.toLowerCase().includes(q) ||
-          r.customerName.toLowerCase().includes(q)
-      )
-    : periodRecords;
+  const listParams = {
+    ...dateParams,
+    page,
+    limit,
+    sortBy: 'orderDate',
+    sortOrder: 'desc',
+  };
+  if (search.trim()) {
+    listParams.search = search.trim();
+  }
 
-  const totalOrderAmount = periodRecords.reduce((sum, r) => sum + r.orderAmount, 0);
-  const processingFee = periodRecords.reduce((sum, r) => sum + (r.platformFee || 0), 0);
-  const merchantSettlementAmount = periodRecords
-    .filter((r) => r.settlementStatus === 'Completed')
-    .reduce((sum, r) => sum + r.settlementAmount, 0);
-  const pendingSettlementAmount = periodRecords
-    .filter((r) => r.settlementStatus === 'Pending' || r.settlementStatus === 'Processing')
-    .reduce((sum, r) => sum + r.settlementAmount, 0);
+  const [overviewRes, settlementsRes] = await Promise.all([
+    axiosInstance.get('/reports/overview', { params: dateParams }),
+    axiosInstance.get('/reports/settlements', { params: listParams }),
+  ]);
+
+  const overviewData = overviewRes.data?.data ?? overviewRes.data ?? {};
+  const settlementsPayload = settlementsRes.data?.data ?? settlementsRes.data ?? [];
+  const rawRecords = Array.isArray(settlementsPayload)
+    ? settlementsPayload
+    : Array.isArray(settlementsPayload?.records)
+      ? settlementsPayload.records
+      : [];
+  const pagination = settlementsRes.data?.pagination ?? settlementsPayload?.pagination ?? {};
 
   return {
-    records: filteredRecords,
     overview: {
-      totalOrderAmount,
-      processingFee,
-      merchantSettlementAmount,
-      pendingSettlementAmount,
+      totalOrderAmount: overviewData.totalOrderAmount || 0,
+      processingFee: overviewData.processingFee || 0,
+      merchantSettlementAmount: overviewData.merchantSettlementAmount || 0,
+      pendingSettlementAmount: overviewData.pendingSettlementAmount || 0,
     },
+    records: rawRecords.map((r) => ({
+      id: r.orderId || r.id,
+      orderId: r.orderId,
+      customerName: r.customerName,
+      merchantName: r.merchantName,
+      orderDate: r.orderDate,
+      orderAmount: r.orderAmount,
+      settlementAmount: r.settlementAmount,
+      settlementStatus: r.settlementStatusLabel || r.settlementStatus,
+    })),
+    totalItems: pagination.totalRecords ?? pagination.total ?? rawRecords.length,
   };
+}
+
+export async function downloadSettlementExcel({
+  startDate = null,
+  endDate = null,
+  search = '',
+  periodLabel = 'report',
+} = {}) {
+  const params = {};
+  if (startDate) params.startDate = startDate;
+  if (endDate) params.endDate = endDate;
+  if (search.trim()) params.search = search.trim();
+
+  const response = await axiosInstance.get('/reports/export', {
+    params,
+    responseType: 'blob',
+  });
+
+  const blob = new Blob([response.data], {
+    type:
+      response.headers['content-type'] ||
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `teamB-settlements-${periodLabel.toLowerCase().replace(/\s+/g, '-')}.xlsx`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 }

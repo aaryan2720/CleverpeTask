@@ -3,7 +3,7 @@ const bcrypt = require('bcrypt');
 const User = require('../../../models/User');
 const generateToken = require('../utils/tokenUtils');
 
-const COOKIE_NAME = 'cleverpe_token';
+const COOKIE_NAME = 'teamB_token';
 
 const cookieOptions = {
     httpOnly: true,

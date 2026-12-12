@@ -5,7 +5,8 @@ export function formatINR(amount) {
 
 export function formatShortDate(isoDate) {
   if (!isoDate) return '—';
-  const date = new Date(`${isoDate}T00:00:00`);
+  const normalized = isoDate.includes('T') ? isoDate : `${isoDate}T00:00:00`;
+  const date = new Date(normalized);
   if (Number.isNaN(date.getTime())) return isoDate;
   return date.toLocaleDateString('en-US', {
     month: 'short',
@@ -14,40 +15,27 @@ export function formatShortDate(isoDate) {
   });
 }
 
-export function exportSettlementsCsv(records, periodLabel) {
-  const headers = [
-    'Order ID',
-    'Customer',
-    'Merchant',
-    'Order Date',
-    'Order Amount (INR)',
-    'Platform Fee (INR)',
-    'Merchant Settlement (INR)',
-    'Settlement Status',
-  ];
+function toIsoDate(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
 
-  const rows = records.map((r) => [
-    r.orderId,
-    r.customerName,
-    r.merchantName,
-    r.orderDate,
-    r.orderAmount,
-    r.platformFee,
-    r.settlementAmount,
-    r.settlementStatus,
-  ]);
-
-  const csvContent = [headers, ...rows]
-    .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
-    .join('\n');
-
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `cleverpe-settlements-${periodLabel.toLowerCase().replace(/\s+/g, '-')}.csv`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+export function getDateRangeForPreset(preset, referenceDate = new Date()) {
+  const end = new Date(referenceDate);
+  if (preset === 'Today') {
+    const iso = toIsoDate(end);
+    return { startDate: iso, endDate: iso };
+  }
+  if (preset === 'This Week') {
+    const start = new Date(end);
+    start.setDate(end.getDate() - 6);
+    return { startDate: toIsoDate(start), endDate: toIsoDate(end) };
+  }
+  if (preset === 'This Month') {
+    const start = new Date(end.getFullYear(), end.getMonth(), 1);
+    return { startDate: toIsoDate(start), endDate: toIsoDate(end) };
+  }
+  return { startDate: null, endDate: null };
 }

@@ -43,17 +43,14 @@ const getAllLenders = async (req, res) => {
             ];
         }
 
-        // 2. Search by lender MongoDB ID (exact or partial).
+        // 2. Search by lender code or MongoDB ID (exact or partial).
         if (lender_id && lender_id.trim()) {
             const idRegex = escapeRegex(lender_id.trim());
 
-            filter.$expr = {
-                $regexMatch: {
-                    input: { $toString: '$_id' },
-                    regex: idRegex,
-                    options: 'i'
-                }
-            };
+            filter.$or = [
+                ...(filter.$or || []),
+                { lenderCode: { $regex: idRegex, $options: 'i' } }
+            ];
         }
 
         // 3. Filter by lender status.
@@ -116,7 +113,8 @@ const getAllLenders = async (req, res) => {
                         },
                         {
                             $project: {
-                                totalAmount: 1
+                                totalAmount: 1,
+                                settlementStatus: '$settlement.paymentStatus'
                             }
                         }
                     ],
@@ -126,14 +124,55 @@ const getAllLenders = async (req, res) => {
             {
                 $addFields: {
                     orderCount: { $size: '$associatedOrders' },
+                    associatedOrdersCount: { $size: '$associatedOrders' },
                     totalOrderValue: {
-                        $sum: '$associatedOrders.totalAmount'
+                        $round: [
+                            {
+                                $divide: [
+                                    { $sum: '$associatedOrders.totalAmount' },
+                                    100
+                                ]
+                            },
+                            0
+                        ]
+                    },
+                    paidOrders: {
+                        $size: {
+                            $filter: {
+                                input: '$associatedOrders',
+                                as: 'o',
+                                cond: { $eq: ['$$o.settlementStatus', 'PAID'] }
+                            }
+                        }
+                    },
+                    pendingOrders: {
+                        $size: {
+                            $filter: {
+                                input: '$associatedOrders',
+                                as: 'o',
+                                cond: { $in: ['$$o.settlementStatus', ['PENDING', 'PROCESSING']] }
+                            }
+                        }
+                    },
+                    failedOrders: {
+                        $size: {
+                            $filter: {
+                                input: '$associatedOrders',
+                                as: 'o',
+                                cond: { $eq: ['$$o.settlementStatus', 'FAILED'] }
+                            }
+                        }
                     }
                 }
             },
             {
+                $addFields: {
+                    associatedOrders: '$associatedOrdersCount'
+                }
+            },
+            {
                 $project: {
-                    associatedOrders: 0
+                    associatedOrdersCount: 0
                 }
             }
         ];

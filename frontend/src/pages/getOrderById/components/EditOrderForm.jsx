@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { fetchOrderFormOptions, saveOrderChanges } from '../service/orderDetailService';
@@ -29,7 +30,14 @@ function FormActionButtons({ orderId }) {
 
 export default function EditOrderForm({ order }) {
   const navigate = useNavigate();
-  const { customers, merchants, lenders } = fetchOrderFormOptions();
+  const queryClient = useQueryClient();
+  const { data: options } = useQuery({
+    queryKey: ['order-form-options'],
+    queryFn: fetchOrderFormOptions,
+  });
+  const customers = options?.customers || [];
+  const merchants = options?.merchants || [];
+  const lenders = options?.lenders || [order.lenderName].filter(Boolean);
 
   const [form, setForm] = useState({
     orderDate: order.orderDate,
@@ -69,25 +77,31 @@ export default function EditOrderForm({ order }) {
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    saveOrderChanges(order.id, {
-      ...selectedCustomer,
-      ...selectedMerchant,
-      orderDate: form.orderDate,
-      orderStatus: form.orderStatus,
-      lenderName: form.lenderName,
-      financingProduct: form.financingProduct,
-      financingScheme: form.financingScheme,
-      orderAmount: Number(form.orderAmount) || 0,
-      downPayment: Number(form.downPayment) || 0,
-      monthlyEmi: Number(form.monthlyEmi) || 0,
-      settlementAmount: Number(form.settlementAmount) || 0,
-      settlementStatus: form.settlementStatus,
-      settlementDate: form.settlementDate,
-    });
-    toast.success(`Order #${order.orderId} updated`);
-    navigate(`/orders/${order.id}`);
+    try {
+      await saveOrderChanges(order.id, {
+        ...selectedCustomer,
+        ...selectedMerchant,
+        orderDate: form.orderDate,
+        orderStatus: form.orderStatus,
+        lenderName: form.lenderName,
+        financingProduct: form.financingProduct,
+        financingScheme: form.financingScheme,
+        orderAmount: Number(form.orderAmount) || 0,
+        downPayment: Number(form.downPayment) || 0,
+        monthlyEmi: Number(form.monthlyEmi) || 0,
+        settlementAmount: Number(form.settlementAmount) || 0,
+        settlementStatus: form.settlementStatus,
+        settlementDate: form.settlementDate,
+      });
+      queryClient.invalidateQueries({ queryKey: ['order', order.id] });
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+      toast.success(`Order #${order.orderId} updated`);
+      navigate(`/orders/${order.id}`);
+    } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || 'Failed to update order.');
+    }
   };
 
   return (

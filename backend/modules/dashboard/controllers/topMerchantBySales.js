@@ -1,6 +1,6 @@
 const Order = require('../../../models/Order');
 const Merchant = require('../../../models/Merchant');
-const { resolveDateRanges } = require('../../orders/utils/dateUtils');
+const { resolveDateRanges } = require('../../utils/dateUtils');
 
 const DEFAULT_LIMIT = 5;
 const MAX_LIMIT = 50;

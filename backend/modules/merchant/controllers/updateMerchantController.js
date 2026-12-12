@@ -40,6 +40,10 @@ const updateMerchant = async (req, res) => {
             });
         }
 
+        if (updates.phone !== undefined) {
+            updates.phone = String(updates.phone).replace(/[\s()-]/g, '').trim();
+        }
+
         if (updates.email) {
             updates.email = updates.email.trim().toLowerCase();
 

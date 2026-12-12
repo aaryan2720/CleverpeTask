@@ -1,5 +1,5 @@
 const Order = require('../../../models/Order');
-const { resolveDateRanges } = require('../../orders/utils/dateUtils');
+const { resolveDateRanges } = require('../../utils/dateUtils');
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

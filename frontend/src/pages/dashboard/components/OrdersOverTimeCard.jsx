@@ -48,6 +48,15 @@ export default function OrdersOverTimeCard({
       <div className="mt-5 h-[260px] w-full">
         {isLoading && !ordersOverTime.length ? (
           <div className="h-full w-full animate-pulse rounded-lg bg-[#F1F5F9]" />
+        ) : !ordersOverTime.length || ordersOverTime.every((p) => (p.orders || 0) === 0) ? (
+          <div className="flex h-full w-full flex-col items-center justify-center rounded-lg border border-dashed border-[#E2E8F0] bg-[#F8FAFC] text-center px-4">
+            <p className="text-[13px] font-medium text-[#475569]">
+              No order activity for the selected period.
+            </p>
+            <p className="mt-1 text-[12px] text-[#94A3B8]">
+              Try selecting a different date range to view order trends.
+            </p>
+          </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart

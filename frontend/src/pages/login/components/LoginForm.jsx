@@ -16,7 +16,7 @@ export default function LoginForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleForgotPassword = () => {
-    toast('Contact your CleverPe super-admin to reset your password.', {
+    toast('Contact your teamB super-admin to reset your password.', {
       icon: '🔐',
     });
   };
@@ -48,18 +48,18 @@ export default function LoginForm() {
       <div className="mb-8 flex items-center gap-3 lg:hidden">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1D4ED8]">
           <span className="text-[18px] font-bold tracking-tight text-white">
-            
+
           </span>
         </div>
         <span className="text-[18px] font-semibold tracking-tight text-[#0F172A]">
-          CleverPe
+          teamB
         </span>
       </div>
 
       <div className="w-full max-w-[410px] rounded-xl bg-white p-2 sm:p-4">
         <div>
           <p className="text-xs font-semibold tracking-[0.14em] text-[#1D4ED8] uppercase">
-            CLEVERPE ADMIN PORTAL
+            teamB ADMIN PORTAL
           </p>
           <h1 className="mt-2 text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-[#0F172A]">
             Welcome Back
@@ -178,7 +178,7 @@ export default function LoginForm() {
         <div className="mt-7 border-t border-[#E2E8F0] pt-4">
           <p className="flex items-center justify-center gap-2 text-[13px] text-[#475569]">
             <Shield className="h-4 w-4 shrink-0 text-[#1D4ED8]" />
-            <span>Secure access to the CleverPe Admin Portal.</span>
+            <span>Secure access to the teamB Admin Portal.</span>
           </p>
         </div>
       </div>

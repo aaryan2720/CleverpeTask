@@ -31,6 +31,12 @@ export default function LenderFinancingMixCard({
       <div className="mt-6 flex flex-col items-center gap-6 sm:flex-row">
         {isLoading && !lenderMix.length ? (
           <div className="h-[176px] w-full animate-pulse rounded-lg bg-[#F1F5F9]" />
+        ) : !lenderMix.length ? (
+          <div className="flex h-[176px] w-full items-center justify-center rounded-lg border border-dashed border-[#E2E8F0] bg-[#F8FAFC] px-4 text-center">
+            <p className="text-[13px] text-[#64748B]">
+              No lender financing activity for the selected period.
+            </p>
+          </div>
         ) : (
           <>
             <div className="relative h-[176px] w-[176px] shrink-0">

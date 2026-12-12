@@ -1,6 +1,6 @@
 # Database Seed Report
 
-This folder contains [seed.js](file:///d:/CleverpeTask/backend/seed/seed.js), which populates the MongoDB database for CleverPe with realistic relational test data across all 6 models.
+This folder contains [seed.js](file:///d:/teamBTask/backend/seed/seed.js), which populates the MongoDB database for teamB with realistic relational test data across all 6 models.
 
 ## How to Run
 
@@ -20,10 +20,10 @@ Two `ADMIN` accounts are seeded in the `User` collection (passwords hashed with 
 
 | Name | Email | Password | Role | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| CleverPe Admin | `admin@cleverpe.com` | `Admin@123` | `ADMIN` | `ACTIVE` |
-| Operations Lead | `ops@cleverpe.com` | `Ops@1234` | `ADMIN` | `ACTIVE` |
+| teamB Admin | `admin@teamB.com` | `Admin@123` | `ADMIN` | `ACTIVE` |
+| Operations Lead | `ops@teamB.com` | `Ops@1234` | `ADMIN` | `ACTIVE` |
 
-The primary admin (`admin@cleverpe.com`) is linked as `createdBy` / `updatedBy` across seeded records.
+The primary admin (`admin@teamB.com`) is linked as `createdBy` / `updatedBy` across seeded records.
 
 ---
 

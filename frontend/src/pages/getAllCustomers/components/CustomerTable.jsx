@@ -30,7 +30,7 @@ export default function CustomerTable({
         <table className="w-full min-w-[820px] border-collapse text-left">
           <thead>
             <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-semibold tracking-[0.04em] text-[#64748B] uppercase">
-              <th className="px-5 py-3.5">Customer ID</th>
+              <th className="px-5 py-3.5">Sr. No.</th>
               <th className="px-5 py-3.5">Customer Name</th>
               <th className="px-5 py-3.5">Contact</th>
               <th className="px-5 py-3.5">City</th>
@@ -75,16 +75,17 @@ export default function CustomerTable({
                 </td>
               </tr>
             ) : (
-              customers.map((customer) => {
+              customers.map((customer, idx) => {
                 const isActive = customer.status === 'Active';
+                const srNo = (currentPage - 1) * pageSize + idx + 1;
                 return (
                   <tr
                     key={customer.customerId || customer._id}
                     onClick={() => onView(customer)}
                     className="cursor-pointer transition duration-150 ease-out hover:bg-[#F8FAFC]"
                   >
-                    <td className="px-5 py-3.5 font-mono text-[13px] font-medium text-[#334155] whitespace-nowrap">
-                      {customer.customerId}
+                    <td className="px-5 py-3.5 text-[13px] font-medium text-[#64748B] tabular-nums whitespace-nowrap">
+                      {srNo}
                     </td>
                     <td className="px-5 py-3.5 whitespace-nowrap">
                       <div className="flex items-center gap-2.5">

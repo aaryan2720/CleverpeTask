@@ -1,54 +1,46 @@
-import {
-  getOrdersStore,
-  getOrderByIdFromStore,
-  updateOrderInStore,
-  deleteOrderFromStore,
-} from '../../getAllOrders/service/ordersMockData';
+import axiosInstance from '../../../api/axiosInstance';
 
-export function fetchOrderDetail(id) {
-  return getOrderByIdFromStore(id);
+export async function fetchOrderDetail(id) {
+  const response = await axiosInstance.get(`/orders/${id}`);
+  return response.data?.data ?? response.data;
 }
 
-export function saveOrderChanges(id, payload) {
-  return updateOrderInStore(id, payload);
+export async function saveOrderChanges(id, payload) {
+  const response = await axiosInstance.put(`/orders/${id}`, payload);
+  return response.data?.data ?? response.data;
 }
 
-export function deleteOrder(id) {
-  return deleteOrderFromStore(id);
+export async function deleteOrder(id) {
+  const response = await axiosInstance.delete(`/orders/${id}`);
+  return response.data?.data ?? response.data;
 }
 
-export function fetchOrderFormOptions() {
-  const all = getOrdersStore();
+export async function fetchOrderFormOptions() {
+  const [customersRes, merchantsRes, lendersRes] = await Promise.all([
+    axiosInstance.get('/customers', { params: { limit: 100 } }),
+    axiosInstance.get('/merchants', { params: { limit: 100 } }),
+    axiosInstance.get('/lenders', { params: { limit: 100 } }),
+  ]);
 
-  const customersMap = new Map();
-  const merchantsMap = new Map();
-  const lendersSet = new Set(['HDFC Bank', 'ICICI Bank', 'Axis Bank', 'Bajaj Finserv', 'Kotak Mahindra', 'Tata Capital']);
-
-  all.forEach((o) => {
-    if (!customersMap.has(o.customerId)) {
-      customersMap.set(o.customerId, {
-        customerId: o.customerId,
-        customerName: o.customerName,
-        customerPhone: o.customerPhone,
-        customerCity: o.customerCity,
-        customerEmail: o.customerEmail,
-      });
-    }
-    if (!merchantsMap.has(o.merchantId)) {
-      merchantsMap.set(o.merchantId, {
-        merchantId: o.merchantId,
-        merchantName: o.merchantName,
-        merchantCategory: o.merchantCategory,
-        merchantCity: o.merchantCity,
-        merchantContact: o.merchantContact,
-      });
-    }
-    lendersSet.add(o.lenderName);
-  });
+  const customersRaw = customersRes.data?.data?.customers ?? customersRes.data?.data ?? [];
+  const merchantsRaw = merchantsRes.data?.data?.merchants ?? merchantsRes.data?.data ?? [];
+  const lendersRaw = lendersRes.data?.data?.lenders ?? lendersRes.data?.data ?? [];
 
   return {
-    customers: Array.from(customersMap.values()),
-    merchants: Array.from(merchantsMap.values()),
-    lenders: Array.from(lendersSet).sort(),
+    customers: customersRaw.map((c) => ({
+      customerId: c._id,
+      customerName: c.fullName,
+      customerPhone: c.phone,
+      customerCity: c.city,
+      customerEmail: c.email,
+    })),
+    merchants: merchantsRaw.map((m) => ({
+      merchantId: m._id,
+      merchantName: m.businessName,
+      merchantCategory: m.businessCategory,
+      merchantCity: m.city,
+      merchantContact: m.ownerName,
+    })),
+    lenders: lendersRaw.map((l) => l.lenderName).filter(Boolean).sort(),
   };
 }

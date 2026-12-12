@@ -47,7 +47,7 @@ export default function AppLayout() {
               <Zap className="h-4 w-4" strokeWidth={2.2} />
             </div>
             <span className="text-[15px] font-semibold tracking-tight text-[#0f172a]">
-              CleverPe
+              teamB
             </span>
           </div>
           <button

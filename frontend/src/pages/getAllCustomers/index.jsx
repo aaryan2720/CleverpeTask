@@ -1,15 +1,16 @@
 import { useMemo, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { Plus } from 'lucide-react';
 import ErrorState from '../../components/Error';
+import { useDebounce } from '../../utils/useDebounce';
 import CustomerDetailsModal from './components/CustomerDetailsModal';
 import CustomerFilters from './components/CustomerFilters';
 import CustomerStats from './components/CustomerStats';
 import CustomerTable from './components/CustomerTable';
 import DeleteCustomerModal from './components/DeleteCustomerModal';
 import EditCustomerModal from './components/EditCustomerModal';
-import { createCustomer, deleteCustomer, getAllCustomers, updateCustomer } from './service/customerService';
+import { CUSTOMER_CITIES, createCustomer, deleteCustomer, getAllCustomers, updateCustomer } from './service/customerService';
 import { DEFAULT_FILTERS, filterAndSortCustomers, getPagedCustomers } from './utils/customerFilterUtils';
 
 const PAGE_SIZE = 10;
@@ -24,9 +25,17 @@ export default function GetAllCustomers() {
   const [deletingCustomer, setDeletingCustomer] = useState(null);
   const [deleteError, setDeleteError] = useState(null);
 
+  const debouncedSearch = useDebounce(draftFilters.search, 400);
+
+  const effectiveFilters = useMemo(
+    () => ({ ...appliedFilters, search: debouncedSearch }),
+    [appliedFilters, debouncedSearch]
+  );
+
   const { data: customers = [], isLoading, isError, error, refetch } = useQuery({
-    queryKey: ['customers'],
-    queryFn: () => getAllCustomers(),
+    queryKey: ['customers', debouncedSearch],
+    queryFn: () => getAllCustomers({ search: debouncedSearch || undefined }),
+    placeholderData: keepPreviousData,
   });
 
   const saveMutation = useMutation({
@@ -54,8 +63,11 @@ export default function GetAllCustomers() {
     },
   });
 
-  const filtered = useMemo(() => filterAndSortCustomers(customers, appliedFilters), [customers, appliedFilters]);
-  const cities = useMemo(() => [...new Set(customers.map((c) => c.city).filter(Boolean))].sort(), [customers]);
+  const filtered = useMemo(() => filterAndSortCustomers(customers, effectiveFilters), [customers, effectiveFilters]);
+  const cities = useMemo(
+    () => [...new Set([...CUSTOMER_CITIES, ...customers.map((c) => c.city).filter(Boolean)])].sort(),
+    [customers]
+  );
   const pagedCustomers = useMemo(() => getPagedCustomers(filtered, currentPage, PAGE_SIZE), [filtered, currentPage]);
 
   const handleClear = () => {
@@ -69,7 +81,7 @@ export default function GetAllCustomers() {
       <div className="sticky top-0 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3.5 bg-[#F8FAFC]/95 backdrop-blur-xs border-b border-[#E2E8F0]/70 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-[24px] leading-[30px] font-bold tracking-[-0.02em] text-[#0F172A]">Customer Management</h1>
-          <p className="mt-1 text-sm text-[#475569]">Manage and monitor customers registered on your CleverPe platform.</p>
+          <p className="mt-1 text-sm text-[#475569]">Manage and monitor customers registered on your teamB platform.</p>
         </div>
         <button
           type="button" onClick={() => setFormModal({ open: true, customer: null })}
@@ -82,7 +94,10 @@ export default function GetAllCustomers() {
       <CustomerStats customers={customers} isLoading={isLoading} />
       <CustomerFilters
         draftFilters={draftFilters} cities={cities}
-        onDraftChange={(k, v) => setDraftFilters((prev) => ({ ...prev, [k]: v }))}
+        onDraftChange={(k, v) => {
+          setDraftFilters((prev) => ({ ...prev, [k]: v }));
+          if (k === 'search') setCurrentPage(1);
+        }}
         onApply={() => { setAppliedFilters(draftFilters); setCurrentPage(1); }} onClear={handleClear}
       />
 

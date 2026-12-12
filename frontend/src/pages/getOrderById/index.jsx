@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
 import StatusBadge from '../../components/StatusBadge';
 import OrderOverviewCard from './components/OrderOverviewCard';
@@ -13,14 +14,30 @@ import { fetchOrderDetail } from './service/orderDetailService';
 export default function GetOrderByIdPage({ mode = 'view' }) {
   const { id } = useParams();
 
-useEffect(() => {
-  window.scrollTo({ top: 0, behavior: 'instant' });
-}, [id]);
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [id]);
 
-  
-  const order = fetchOrderDetail(id);
+  const { data: order, isLoading, isError } = useQuery({
+    queryKey: ['order', id],
+    queryFn: () => fetchOrderDetail(id),
+    enabled: Boolean(id),
+  });
 
-  if (!order) {
+  if (isLoading) {
+    return (
+      <div className="space-y-4 animate-pulse p-[24px]">
+        <div className="h-6 w-40 rounded bg-[#E2E8F0]" />
+        <div className="h-36 rounded-[12px] border border-[#E2E8F0] bg-white" />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="h-44 rounded-[12px] border border-[#E2E8F0] bg-white" />
+          <div className="h-44 rounded-[12px] border border-[#E2E8F0] bg-white" />
+        </div>
+      </div>
+    );
+  }
+
+  if (isError || !order) {
     return (
       <div className="flex flex-col items-start gap-4 p-[24px]">
         <h2 className="text-[20px] font-semibold text-[#0f172a]">Order Not Found</h2>

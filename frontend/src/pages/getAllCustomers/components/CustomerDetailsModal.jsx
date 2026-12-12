@@ -5,10 +5,10 @@ export default function CustomerDetailsModal({ customer, onClose }) {
   if (!customer) return null;
 
   const isActive = (customer.status || 'Active') === 'Active';
-  const totalOrders = customer.totalOrders ?? 14;
-  const completedOrders = customer.completedOrders ?? 11;
-  const pendingOrders = customer.pendingOrders ?? 2;
-  const totalOrderValue = customer.totalOrderValue ?? 284500;
+  const totalOrders = customer.totalOrders ?? 0;
+  const completedOrders = customer.completedOrders ?? 0;
+  const pendingOrders = customer.pendingOrders ?? 0;
+  const totalOrderValue = customer.totalOrderValue ?? 0;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[1px]">
@@ -22,9 +22,6 @@ export default function CustomerDetailsModal({ customer, onClose }) {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-[16px] font-bold text-[#0F172A]">Customer Details</h2>
-                <span className="rounded-md bg-[#EFF6FF] px-2 py-0.5 font-mono text-xs font-semibold text-[#1D4ED8]">
-                  {customer.customerId}
-                </span>
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                     isActive ? 'bg-[#DCFCE7] text-[#15803D]' : 'bg-[#F1F5F9] text-[#475569]'
@@ -60,10 +57,6 @@ export default function CustomerDetailsModal({ customer, onClose }) {
               <div>
                 <p className="text-[11px] text-[#64748B]">Full Name</p>
                 <p className="mt-0.5 font-semibold text-[#0F172A]">{customer.fullName}</p>
-              </div>
-              <div>
-                <p className="text-[11px] text-[#64748B]">Customer ID</p>
-                <p className="mt-0.5 font-mono font-semibold text-[#1D4ED8]">{customer.customerId}</p>
               </div>
               <div>
                 <p className="text-[11px] text-[#64748B]">Email Address</p>

@@ -27,11 +27,13 @@ const createMerchant = async (req, res) => {
             });
         }
 
+        const normalizedPhone = phone ? String(phone).replace(/[\s()-]/g, '').trim() : '';
+
         const merchant = await Merchant.create({
             businessName,
             ownerName,
             email,
-            phone,
+            phone: normalizedPhone,
             businessAddress,
             city,
             businessCategory,

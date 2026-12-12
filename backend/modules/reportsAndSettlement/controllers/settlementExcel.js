@@ -1,5 +1,5 @@
 const ExcelJS = require('exceljs');
-const { resolveDateRanges } = require('../../orders/utils/dateUtils');
+const { resolveDateRanges } = require('../../utils/dateUtils');
 const {
     Order,
     STATUS_DISPLAY_MAP,
@@ -64,7 +64,7 @@ const styleBorder = {
  */
 const buildSettlementWorkbookBuffer = async ({ records, start, end, statusLabel }) => {
     const workbook = new ExcelJS.Workbook();
-    workbook.creator = 'CleverPe Admin';
+    workbook.creator = 'teamB Admin';
     workbook.created = new Date();
 
     const startStr = start.toISOString().slice(0, 10);
@@ -86,7 +86,7 @@ const buildSettlementWorkbookBuffer = async ({ records, start, end, statusLabel 
     // Banner Title & Metadata Rows
     sheet.mergeCells(`A1:${lastColLetter}1`);
     const titleCell = sheet.getCell('A1');
-    titleCell.value = `CleverPe Merchant Settlement Report (${startStr} to ${endStr})`;
+    titleCell.value = `teamB Merchant Settlement Report (${startStr} to ${endStr})`;
     titleCell.font = { bold: true, size: 14, color: { argb: 'FF0F172A' } };
     titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEFF6FF' } };
     titleCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };

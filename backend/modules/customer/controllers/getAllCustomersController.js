@@ -1,5 +1,6 @@
 
 const Customer = require('../../../models/Customer');
+const Order = require('../../../models/Order');
 const { resolveDateRanges } = require('../../utils/dateUtils');
 
 // GET /api/customers
@@ -121,15 +122,51 @@ const getAllCustomers = async (req, res) => {
                 .populate('updatedBy', 'name email')
                 .sort(sortOptions[sortBy])
                 .skip(skip)
-                .limit(pageLimit),
+                .limit(pageLimit)
+                .lean(),
 
             Customer.countDocuments(filter)
         ]);
 
+        const customerIds = customers.map((c) => c._id);
+        const orderStats = customerIds.length
+            ? await Order.aggregate([
+                { $match: { customerId: { $in: customerIds } } },
+                {
+                    $group: {
+                        _id: '$customerId',
+                        totalOrders: { $sum: 1 },
+                        completedOrders: {
+                            $sum: { $cond: [{ $eq: ['$orderStatus', 'DELIVERED'] }, 1, 0] }
+                        },
+                        pendingOrders: {
+                            $sum: { $cond: [{ $in: ['$orderStatus', ['PLACED', 'PROCESSING']] }, 1, 0] }
+                        },
+                        totalOrderValuePaise: { $sum: '$totalAmount' }
+                    }
+                }
+            ])
+            : [];
+
+        const statsByCustomer = new Map(
+            orderStats.map((s) => [String(s._id), s])
+        );
+
+        const enrichedCustomers = customers.map((c) => {
+            const s = statsByCustomer.get(String(c._id));
+            return {
+                ...c,
+                totalOrders: s?.totalOrders || 0,
+                completedOrders: s?.completedOrders || 0,
+                pendingOrders: s?.pendingOrders || 0,
+                totalOrderValue: Math.round((s?.totalOrderValuePaise || 0) / 100)
+            };
+        });
+
         return res.status(200).json({
             success: true,
             message: 'Customers fetched successfully.',
-            data: customers,
+            data: enrichedCustomers,
             pagination: {
                 currentPage,
                 limit: pageLimit,

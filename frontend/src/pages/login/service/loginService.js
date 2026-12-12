@@ -2,7 +2,7 @@ import axiosInstance from '../../../api/axiosInstance';
 
 /**
  * Authenticates an admin against POST /api/auth/login.
- * The backend sets the httpOnly `cleverpe_token` cookie and returns `{ success, user }`.
+ * The backend sets the httpOnly `teamB_token` cookie and returns `{ success, user }`.
  */
 export async function loginAdmin(credentials) {
   const email = credentials?.email?.trim() || '';

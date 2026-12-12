@@ -65,7 +65,6 @@ export default function GetMerchantById() {
                 {merchant.status}
               </span>
             </div>
-            <p className="mt-1 font-mono text-xs font-medium text-[#1D4ED8]">{merchant.merchantId}</p>
           </div>
         </div>
 

@@ -1,71 +1,48 @@
 import axiosInstance from '../../../api/axiosInstance';
+import { resolveDashboardDateParams } from '../utils/dateRangeParams';
 
-export const RECENT_ORDERS_MOCK = [
-  {
-    id: '#CP-89421',
-    customer: 'Aarav Sharma',
-    merchant: 'Croma Electronics',
-    lender: 'Axis Finance',
-    date: 'Dec 08, 2026',
-    amount: '₹42,990',
-    status: 'Completed',
-  },
-  {
-    id: '#CP-89420',
-    customer: 'Priya Nair',
-    merchant: 'Apollo Pharmacy',
-    lender: 'HDFC Credit',
-    date: 'Dec 08, 2026',
-    amount: '₹18,450',
-    status: 'Processing',
-  },
-  {
-    id: '#CP-89419',
-    customer: 'Vikramaditya Rao',
-    merchant: 'Ather Energy',
-    lender: 'Bajaj Finserv',
-    date: 'Dec 07, 2026',
-    amount: '₹1,14,000',
-    status: 'Pending',
-  },
-  {
-    id: '#CP-89418',
-    customer: 'Sneha Kulkarni',
-    merchant: 'Urban Ladder',
-    lender: 'IDFC First',
-    date: 'Dec 07, 2026',
-    amount: '₹31,200',
-    status: 'Completed',
-  },
-  {
-    id: '#CP-89417',
-    customer: 'Kabir Malhotra',
-    merchant: 'Lenskart India',
-    lender: 'Kotak Mahindra',
-    date: 'Dec 06, 2026',
-    amount: '₹7,800',
-    status: 'Cancelled',
-  },
-  {
-    id: '#CP-89416',
-    customer: 'Ananya Deshmukh',
-    merchant: 'PolicyBazaar Partner',
-    lender: 'Tata Capital',
-    date: 'Dec 06, 2026',
-    amount: '₹24,600',
-    status: 'Completed',
-  },
-];
+const STATUS_LABEL_MAP = {
+  DELIVERED: 'Completed',
+  PROCESSING: 'Processing',
+  PLACED: 'Pending',
+  CANCELLED: 'Cancelled',
+  PAID: 'Completed',
+  PENDING: 'Pending',
+  FAILED: 'Cancelled',
+};
 
 export async function getRecentOrders(limit = 6, range = 'month', customDates = {}) {
-  try {
-    const response = await axiosInstance.get('/dashboard/recent-orders', {
-      params: { limit, range, ...customDates },
-    });
-    const payload = response.data?.data ?? response.data;
-    if (Array.isArray(payload) && payload.length > 0) return payload;
-    return RECENT_ORDERS_MOCK.slice(0, limit);
-  } catch {
-    return RECENT_ORDERS_MOCK.slice(0, limit);
-  }
+  const dateParams = resolveDashboardDateParams(range, customDates);
+  const response = await axiosInstance.get('/reports/settlements', {
+    params: {
+      ...dateParams,
+      page: 1,
+      limit,
+      sortBy: 'orderDate',
+      sortOrder: 'desc',
+    },
+  });
+
+  const payload = response.data?.data ?? response.data;
+  const records = Array.isArray(payload?.records)
+    ? payload.records
+    : Array.isArray(payload)
+      ? payload
+      : [];
+
+  return records.slice(0, limit).map((r) => ({
+    id: r.orderId ? `#${r.orderId}` : '—',
+    customer: r.customerName || r.customer || '—',
+    merchant: r.merchantName || r.merchant || '—',
+    lender: r.lenderName || r.lender || '—',
+    date: r.orderDate
+      ? new Date(r.orderDate).toLocaleDateString('en-US', {
+          month: 'short',
+          day: '2-digit',
+          year: 'numeric',
+        })
+      : '—',
+    amount: `₹${Number(r.orderAmount || 0).toLocaleString('en-IN')}`,
+    status: STATUS_LABEL_MAP[r.orderStatus || r.settlementStatus] || r.orderStatus || 'Pending',
+  }));
 }

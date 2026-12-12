@@ -1,4 +1,4 @@
-const { resolveDateRanges } = require('../../orders/utils/dateUtils');
+const { resolveDateRanges } = require('../../utils/dateUtils');
 const {
     Order,
     normalizeSettlementStatus,

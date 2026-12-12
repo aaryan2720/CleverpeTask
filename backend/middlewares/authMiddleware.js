@@ -3,7 +3,7 @@ const User = require('../models/User');
 
 const protect = async (req, res, next) => {
     try {
-        const token = req.cookies?.cleverpe_token;
+        const token = req.cookies?.teamB_token;
 
         if (!token) {
             return res.status(401).json({
@@ -13,7 +13,7 @@ const protect = async (req, res, next) => {
         }
 
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
-     
+
         const user = await User.findById(decoded.sub);
 
         if (!user || user.accountStatus !== 'ACTIVE') {

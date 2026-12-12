@@ -19,6 +19,7 @@ const customerRoutes = require('./modules/customer/routes/customerRoutes');
 const lenderRoutes = require('./modules/lender/routes/lenderRoutes');
 const dashboardRoutes = require('./modules/dashboard/routes/dashboardRoutes');
 const reportsRoutes = require('./modules/reportsAndSettlement/routes/reportsRoutes');
+const orderRoutes = require('./modules/orders/routes/orderRoutes');
 
 // Initialize Express
 const app = express();
@@ -42,7 +43,7 @@ app.get('/api-docs.json', (req, res) => res.json(swaggerSpec));
 app.get('/health', (req, res) => {
     res.status(200).json({
         success: true,
-        message: 'CleverPe Backend is running',
+        message: 'teamB Backend is running',
         timestamp: new Date().toISOString(),
         environment: process.env.NODE_ENV || 'development'
     });
@@ -55,6 +56,7 @@ app.use('/api/customers', customerRoutes);
 app.use('/api/lenders', lenderRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/reports', reportsRoutes);
+app.use('/api/orders', orderRoutes);
 
 // Start server after database connection
 const PORT = process.env.PORT || 5000;
@@ -64,7 +66,7 @@ const startServer = async () => {
         await connectDB();
 
         app.listen(PORT, () => {
-            console.log(`CleverPe Backend running on port ${PORT}`);
+            console.log(`teamB Backend running on port ${PORT}`);
             console.log(`Health check: http://localhost:${PORT}/health`);
         });
     } catch (error) {

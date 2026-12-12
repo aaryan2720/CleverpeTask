@@ -30,7 +30,7 @@ const ORDER_TABLE_HEADERS = [
     key: 'lender',
     label: 'Lender',
     cellClassName: 'text-[#475569]',
-    render: (row) => row.lender || 'Axis Finance',
+    render: (row) => row.lender || '—',
   },
   {
     key: 'date',
@@ -67,7 +67,7 @@ export default function RecentOrdersCard({ orders = [], isLoading = false }) {
             Recent Orders
           </h2>
           <p className="mt-1 text-[13px] text-[#64748B]">
-            Latest financing transactions across CleverPe merchants
+            Latest financing transactions across teamB merchants
           </p>
         </div>
         <Link

@@ -43,6 +43,10 @@ const updateCustomer = async (req, res) => {
             updates.email = updates.email.trim().toLowerCase();
         }
 
+        if (updates.phone !== undefined) {
+            updates.phone = String(updates.phone).replace(/[\s()-]/g, '').trim();
+        }
+
         updates.updatedBy = req.user.id;
 
         const customer = await Customer.findOneAndUpdate(

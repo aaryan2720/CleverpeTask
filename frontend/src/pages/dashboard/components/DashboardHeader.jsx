@@ -69,14 +69,14 @@ export default function DashboardHeader({
   return (
     // <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     //   <div>
-        <div className="sticky top-0 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3.5 bg-[#F8FAFC]/95 backdrop-blur-xs border-b border-[#E2E8F0]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
+    <div className="sticky top-0 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3.5 bg-[#F8FAFC]/95 backdrop-blur-xs border-b border-[#E2E8F0]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
 
         <h1 className="text-[24px] font-bold tracking-tight text-[#0F172A]">
           Good morning, {userName}!
         </h1>
         <p className="text-sm text-[#64748B] mt-0.5">
-          Here&apos;s what&apos;s happening across your CleverPe platform.
+          Here&apos;s what&apos;s happening across your teamB platform.
         </p>
       </div>
 
@@ -93,18 +93,16 @@ export default function DashboardHeader({
               setShowCalendar(dateRange === 'custom');
             }
           }}
-          className={`inline-flex items-center gap-2.5 rounded-xl border px-4 py-2 text-[13px] font-semibold bg-white transition cursor-pointer ${
-            menuOpen || dateRange === 'custom' || showCalendar
+          className={`inline-flex items-center gap-2.5 rounded-xl border px-4 py-2 text-[13px] font-semibold bg-white transition cursor-pointer ${menuOpen || dateRange === 'custom' || showCalendar
               ? 'border-[#1D4ED8] text-[#0F172A] ring-2 ring-[#1D4ED8]/10'
               : 'border-[#CBD5E1] text-[#0F172A] hover:bg-[#F8FAFC]'
-          }`}
+            }`}
         >
           <Calendar className="w-4 h-4 text-[#1D4ED8]" />
           <span>{currentLabel}</span>
           <ChevronDown
-            className={`w-4 h-4 text-[#64748B] transition-transform ${
-              menuOpen ? 'rotate-180' : ''
-            }`}
+            className={`w-4 h-4 text-[#64748B] transition-transform ${menuOpen ? 'rotate-180' : ''
+              }`}
           />
         </button>
 
@@ -130,11 +128,10 @@ export default function DashboardHeader({
                       key={opt.id}
                       type="button"
                       onClick={() => handlePresetClick(opt.id)}
-                      className={`w-full flex items-center justify-between px-3.5 py-2 text-xs font-medium transition cursor-pointer ${
-                        active
+                      className={`w-full flex items-center justify-between px-3.5 py-2 text-xs font-medium transition cursor-pointer ${active
                           ? 'bg-[#EFF6FF] text-[#1D4ED8] font-semibold'
                           : 'text-[#334155] hover:bg-[#F8FAFC]'
-                      }`}
+                        }`}
                     >
                       <span>{opt.label}</span>
                       {active && <Check className="w-3.5 h-3.5 text-[#1D4ED8]" />}
@@ -147,11 +144,10 @@ export default function DashboardHeader({
                 <button
                   type="button"
                   onClick={() => setShowCalendar(true)}
-                  className={`w-full flex items-center justify-between px-3.5 py-2 text-xs font-medium transition cursor-pointer ${
-                    dateRange === 'custom'
+                  className={`w-full flex items-center justify-between px-3.5 py-2 text-xs font-medium transition cursor-pointer ${dateRange === 'custom'
                       ? 'bg-[#EFF6FF] text-[#1D4ED8] font-semibold'
                       : 'text-[#334155] hover:bg-[#F8FAFC]'
-                  }`}
+                    }`}
                 >
                   <span className="inline-flex items-center gap-2">
                     <Calendar className="w-3.5 h-3.5 text-[#64748B]" />

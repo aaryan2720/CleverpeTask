@@ -9,9 +9,9 @@ const options = {
     definition: {
         openapi: '3.0.3',
         info: {
-            title: 'CleverPe Admin API',
+            title: 'teamB Admin API',
             version: '1.0.0',
-            description: 'REST API documentation for CleverPe Admin Dashboard (Node.js, Express.js, MongoDB, HTTP-only JWT cookie).'
+            description: 'REST API documentation for teamB Admin Dashboard (Node.js, Express.js, MongoDB, HTTP-only JWT cookie).'
         },
         servers: [
             {
@@ -34,7 +34,7 @@ const options = {
                 cookieAuth: {
                     type: 'apiKey',
                     in: 'cookie',
-                    name: 'cleverpe_token',
+                    name: 'teamB_token',
                     description: 'HTTP-only JWT cookie set on POST /api/auth/login'
                 }
             },

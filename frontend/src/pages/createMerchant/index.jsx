@@ -33,7 +33,7 @@ export default function CreateMerchant() {
           Add New Merchant
         </h1>
         <p className="mt-1 text-sm text-[#475569]">
-          Onboard a business partner to your CleverPe platform.
+          Onboard a business partner to your teamB platform.
         </p>
       </div>
 

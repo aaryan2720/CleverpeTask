@@ -25,15 +25,6 @@ export default function MerchantInfoCard({ order }) {
 
         <div className="flex flex-col gap-[4px]">
           <span className="text-[12px] font-medium leading-[16px] tracking-[0.12px] text-[#64748b]">
-            Merchant ID
-          </span>
-          <span className="font-mono text-[13px] font-medium leading-[18px] text-[#1d4ed8]">
-            {order.merchantId}
-          </span>
-        </div>
-
-        <div className="flex flex-col gap-[4px]">
-          <span className="text-[12px] font-medium leading-[16px] tracking-[0.12px] text-[#64748b]">
             Business Category
           </span>
           <span className="text-[14px] font-normal leading-[20px] text-[#0f172a]">

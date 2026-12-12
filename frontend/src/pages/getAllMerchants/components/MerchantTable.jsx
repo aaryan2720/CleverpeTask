@@ -28,7 +28,7 @@ export default function MerchantTable({
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-semibold tracking-[0.04em] text-[#64748B] uppercase">
-              <th className="px-3.5 py-3">Merchant ID</th>
+              <th className="px-3.5 py-3">Sr. No.</th>
               <th className="px-3.5 py-3">Merchant Name</th>
               <th className="px-3.5 py-3">Category</th>
               <th className="px-3.5 py-3">Contact Person</th>
@@ -74,16 +74,17 @@ export default function MerchantTable({
                 </td>
               </tr>
             ) : (
-              merchants.map((merchant) => {
+              merchants.map((merchant, idx) => {
                 const isActive = merchant.status === 'Active';
+                const srNo = (currentPage - 1) * pageSize + idx + 1;
                 return (
                   <tr
                     key={merchant.merchantId || merchant._id}
                     onClick={() => onView(merchant)}
                     className="cursor-pointer transition duration-150 ease-out hover:bg-[#F8FAFC]"
                   >
-                    <td className="px-3.5 py-3.5 font-mono text-[13px] font-medium text-[#1D4ED8] whitespace-nowrap">
-                      {merchant.merchantId}
+                    <td className="px-3.5 py-3.5 text-[13px] font-medium text-[#64748B] tabular-nums whitespace-nowrap">
+                      {srNo}
                     </td>
                     <td className="px-3.5 py-3.5 text-[13px] font-semibold text-[#0F172A]">
                       {merchant.businessName}

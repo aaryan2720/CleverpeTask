@@ -3,26 +3,15 @@ import { Eye, Pencil, Trash2 } from 'lucide-react';
 import StatusBadge from '../../../components/StatusBadge';
 import { formatDisplayDate, formatINR } from '../utils/orderFormatters';
 
-const DEFAULT_PRODUCTS_BY_ID = {
-  'CP-89421': 'Sony Bravia 55" 4K TV',
-  'CP-89420': 'Omron Health Monitor',
-  'CP-89419': 'Ather 450X Electric Scooter',
-  'CP-89418': 'Sheesham Wood Sofa Set',
-  'CP-89417': 'John Jacobs Eyewear',
-  'CP-89416': 'Apple iPad Air M2',
-  'CP-89415': 'Ather Rizta S Scooter',
-  'CP-89414': 'Ergonomic Study Desk',
-};
-
 function formatDisplayOrderId(orderId = '') {
-  const clean = String(orderId).replace(/^#/, '');
-  if (clean.startsWith('CP-')) return `#TB-${clean.slice(3)}`;
-  return `#${clean}`;
+  return `#${String(orderId).replace(/^#/, '')}`;
 }
 
 export default function OrdersTable({
   orders = [],
   totalCount = 0,
+  currentPage = 1,
+  pageSize = 8,
   onEditClick,
   onDeleteClick,
   footer,
@@ -49,6 +38,9 @@ export default function OrdersTable({
         <table className="w-full min-w-[960px] border-collapse text-left">
           <thead>
             <tr className="border-b border-[#e2e8f0] bg-[#f8fafc]">
+              <th className="px-3 py-[10px] text-[11px] font-semibold uppercase leading-[16px] tracking-[0.66px] text-[#475569]">
+                SR. NO.
+              </th>
               <th className="px-3 py-[10px] text-[11px] font-semibold uppercase leading-[16px] tracking-[0.66px] text-[#475569]">
                 ORDER ID
               </th>
@@ -82,18 +74,18 @@ export default function OrdersTable({
           <tbody>
             {orders.length === 0 ? (
               <tr>
-                <td colSpan={9} className="px-[24px] py-[40px] text-center text-[14px] text-[#64748b]">
+                <td colSpan={10} className="px-[24px] py-[40px] text-center text-[14px] text-[#64748b]">
                   No orders match your current filters.
                 </td>
               </tr>
             ) : (
-              orders.map((order) => {
+              orders.map((order, idx) => {
                 const productLabel =
                   order.productName ||
-                  DEFAULT_PRODUCTS_BY_ID[order.orderId] ||
                   order.financingProduct ||
-                  'Consumer Durable';
+                  '—';
                 const qty = order.quantity ?? 1;
+                const srNo = (currentPage - 1) * pageSize + idx + 1;
 
                 return (
                   <tr
@@ -101,6 +93,9 @@ export default function OrdersTable({
                     onClick={() => navigate(`/orders/${order.id}`)}
                     className="cursor-pointer border-t border-[#f1f5f9] transition-colors hover:bg-[#f8fafc]/70"
                   >
+                    <td className="px-3 py-[18px] text-[13px] font-medium text-[#64748b] tabular-nums whitespace-nowrap">
+                      {srNo}
+                    </td>
                     <td className="px-3 py-[18px] font-mono text-[13px] font-medium leading-[18px] text-[#1d4ed8] whitespace-nowrap">
                       <Link
                         to={`/orders/${order.id}`}
