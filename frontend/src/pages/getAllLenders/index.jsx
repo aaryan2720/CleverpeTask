@@ -35,7 +35,8 @@ export default function GetAllLenders() {
 
   return (
     <div className="space-y-5">
-      <div className="sticky top-14 z-10 -mx-4 flex flex-col gap-4 bg-[#F8FAFC]/95 px-4 py-2 backdrop-blur-[2px] sm:-mx-6 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div className="sticky top-0 z-20 -mx-4 sm:-mx-6 -mt-6 px-4 sm:px-6 pt-5 pb-3.5 bg-[#F8FAFC] border-b border-[#E2E8F0] flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+
         <div>
           <h1 className="text-[24px] leading-[30px] font-bold tracking-[-0.02em] text-[#0F172A]">Lenders Management</h1>
           <p className="mt-1 text-sm text-[#475569]">Manage lending partners and monitor their associated orders.</p>
