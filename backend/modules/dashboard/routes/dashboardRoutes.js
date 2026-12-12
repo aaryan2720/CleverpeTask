@@ -3,6 +3,7 @@ const express = require('express');
 const { getKpiMetrics } = require('../controllers/kpiMetrics');
 const { getMerchantSettlementOverview } = require('../controllers/merchantSettlementOverview');
 const { getOrdersOverTime } = require('../controllers/ordersOverTime');
+const { getTopMerchantsBySales } = require('../controllers/topMerchantBySales');
 const {
     protect,
     adminOnly
@@ -16,5 +17,6 @@ router.use(protect, adminOnly);
 router.get('/kpi-metrics', getKpiMetrics);
 router.get('/settlement-overview', getMerchantSettlementOverview);
 router.get('/orders-over-time', getOrdersOverTime);
+router.get('/top-merchants', getTopMerchantsBySales);
 
 module.exports = router;
