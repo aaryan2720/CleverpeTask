@@ -1,4 +1,5 @@
 import { Search } from 'lucide-react';
+import Button from '../../../components/Button';
 import { MERCHANT_CATEGORIES, MERCHANT_CITIES } from '../service/merchantService';
 
 const SORT_OPTIONS = [
@@ -15,20 +16,16 @@ const TIME_OPTIONS = [
   { value: 'yearly', label: 'Yearly' },
 ];
 
-export default function MerchantFilters({
-  draftFilters,
-  onDraftChange,
-  onApply,
-  onClear,
-}) {
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    onApply();
-  };
+const SELECT_CLS =
+  'w-full rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2 text-[13px] text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15';
 
+export default function MerchantFilters({ draftFilters, onDraftChange, onApply, onClear }) {
   return (
     <form
-      onSubmit={handleSubmit}
+      onSubmit={(e) => {
+        e.preventDefault();
+        onApply();
+      }}
       aria-label="Filter merchants"
       className="space-y-3 rounded-[10px] border border-[#E2E8F0] bg-[#FFFFFF] p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
     >
@@ -50,7 +47,7 @@ export default function MerchantFilters({
           aria-label="Sort merchants"
           value={draftFilters.sortBy}
           onChange={(e) => onDraftChange('sortBy', e.target.value)}
-          className="rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3.5 py-2 text-[13px] font-medium text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15 lg:w-52"
+          className={`${SELECT_CLS} font-medium lg:w-52`}
         >
           {SORT_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -60,13 +57,13 @@ export default function MerchantFilters({
         </select>
       </div>
 
-      {/* Bottom Row: 3 Dropdowns + Apply Filters + Clear Filters */}
+      {/* Bottom Row: 3 Dropdowns + Shared Buttons */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <select
           aria-label="Filter by category"
           value={draftFilters.category}
           onChange={(e) => onDraftChange('category', e.target.value)}
-          className="w-full rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2 text-[13px] text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15"
+          className={SELECT_CLS}
         >
           <option value="all">All Categories</option>
           {MERCHANT_CATEGORIES.map((category) => (
@@ -80,7 +77,7 @@ export default function MerchantFilters({
           aria-label="Filter by city"
           value={draftFilters.city}
           onChange={(e) => onDraftChange('city', e.target.value)}
-          className="w-full rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2 text-[13px] text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15"
+          className={SELECT_CLS}
         >
           <option value="all">All Cities</option>
           {MERCHANT_CITIES.map((city) => (
@@ -94,7 +91,7 @@ export default function MerchantFilters({
           aria-label="Filter by time range"
           value={draftFilters.timeRange}
           onChange={(e) => onDraftChange('timeRange', e.target.value)}
-          className="w-full rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2 text-[13px] text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15"
+          className={SELECT_CLS}
         >
           {TIME_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -103,20 +100,13 @@ export default function MerchantFilters({
           ))}
         </select>
 
-        <button
-          type="submit"
-          className="cursor-pointer rounded-lg bg-[#1D4ED8] px-4 py-2 text-[13px] font-semibold text-white transition duration-150 ease-out hover:bg-[#0037B0] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/25"
-        >
+        <Button type="submit" variant="primary" className="w-full">
           Apply Filters
-        </button>
+        </Button>
 
-        <button
-          type="button"
-          onClick={onClear}
-          className="cursor-pointer rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-4 py-2 text-[13px] font-medium text-[#334155] transition duration-150 ease-out hover:bg-[#F8FAFC] hover:text-[#0F172A]"
-        >
+        <Button type="button" variant="secondary" onClick={onClear} className="w-full">
           Clear Filters
-        </button>
+        </Button>
       </div>
     </form>
   );
