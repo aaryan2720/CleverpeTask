@@ -1,6 +1,7 @@
 const express = require('express');
 
 const { getKpiMetrics } = require('../controllers/kpiMetrics');
+const { getMerchantSettlementOverview } = require('../controllers/merchantSettlementOverview');
 const {
     protect,
     adminOnly
@@ -12,6 +13,6 @@ const router = express.Router();
 router.use(protect, adminOnly);
 
 router.get('/kpi-metrics', getKpiMetrics);
+router.get('/settlement-overview', getMerchantSettlementOverview);
 
 module.exports = router;
-
