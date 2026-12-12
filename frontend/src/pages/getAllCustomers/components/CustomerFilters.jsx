@@ -1,4 +1,5 @@
 import { Search } from 'lucide-react';
+import Button from '../../../components/Button';
 import { CUSTOMER_CITIES } from '../service/customerService';
 
 const SORT_OPTIONS = [
@@ -7,7 +8,6 @@ const SORT_OPTIONS = [
   { value: 'name', label: 'Customer Name' },
   { value: 'totalOrder', label: 'Total Order' },
   { value: 'totalOrderValue', label: 'Order Value' },
-
 ];
 
 const DATE_JOINED_OPTIONS = [
@@ -18,6 +18,9 @@ const DATE_JOINED_OPTIONS = [
   { value: 'year', label: 'Yearly' },
 ];
 
+const INPUT_CLS =
+  'mt-1.5 w-full rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2 text-[13px] text-[#0F172A] placeholder:text-[#94A3B8] transition duration-150 ease-out focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15';
+
 export default function CustomerFilters({
   draftFilters,
   onDraftChange,
@@ -25,24 +28,19 @@ export default function CustomerFilters({
   onClear,
   cities = CUSTOMER_CITIES,
 }) {
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    onApply();
-  };
-
   return (
     <form
-      onSubmit={handleSubmit}
+      onSubmit={(e) => {
+        e.preventDefault();
+        onApply();
+      }}
       aria-label="Filter customers"
       className="space-y-3 rounded-[10px] border border-[#E2E8F0] bg-[#FFFFFF] p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
     >
       {/* Top Row: Search Customer + Search ID */}
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-4">
         <div className="lg:col-span-3">
-          <label
-            htmlFor="customer-search"
-            className="block text-[12px] font-medium text-[#334155]"
-          >
+          <label htmlFor="customer-search" className="block text-[12px] font-medium text-[#334155]">
             Search Customer
           </label>
           <div className="relative mt-1.5">
@@ -59,10 +57,7 @@ export default function CustomerFilters({
         </div>
 
         <div>
-          <label
-            htmlFor="customer-search-id"
-            className="block text-[12px] font-medium text-[#334155]"
-          >
+          <label htmlFor="customer-search-id" className="block text-[12px] font-medium text-[#334155]">
             Search ID
           </label>
           <input
@@ -71,7 +66,7 @@ export default function CustomerFilters({
             value={draftFilters.searchId}
             onChange={(e) => onDraftChange('searchId', e.target.value)}
             placeholder="e.g. CUST-1042"
-            className="mt-1.5 w-full rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2 font-mono text-[13px] text-[#0F172A] placeholder:text-[#94A3B8] transition duration-150 ease-out focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15"
+            className={`${INPUT_CLS} font-mono`}
           />
         </div>
       </div>
@@ -79,17 +74,14 @@ export default function CustomerFilters({
       {/* Bottom Row: City, Status, Date Joined, Sort By, Apply & Clear */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:items-end">
         <div>
-          <label
-            htmlFor="filter-city"
-            className="block text-[12px] font-medium text-[#334155]"
-          >
+          <label htmlFor="filter-city" className="block text-[12px] font-medium text-[#334155]">
             City
           </label>
           <select
             id="filter-city"
             value={draftFilters.city}
             onChange={(e) => onDraftChange('city', e.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2 text-[13px] text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15"
+            className={INPUT_CLS}
           >
             <option value="all">All Cities</option>
             {cities.map((city) => (
@@ -101,17 +93,14 @@ export default function CustomerFilters({
         </div>
 
         <div>
-          <label
-            htmlFor="filter-status"
-            className="block text-[12px] font-medium text-[#334155]"
-          >
+          <label htmlFor="filter-status" className="block text-[12px] font-medium text-[#334155]">
             Status
           </label>
           <select
             id="filter-status"
             value={draftFilters.status}
             onChange={(e) => onDraftChange('status', e.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2 text-[13px] text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15"
+            className={INPUT_CLS}
           >
             <option value="all">All Status</option>
             <option value="Active">Active</option>
@@ -120,17 +109,14 @@ export default function CustomerFilters({
         </div>
 
         <div>
-          <label
-            htmlFor="filter-date-joined"
-            className="block text-[12px] font-medium text-[#334155]"
-          >
+          <label htmlFor="filter-date-joined" className="block text-[12px] font-medium text-[#334155]">
             Date Joined
           </label>
           <select
             id="filter-date-joined"
             value={draftFilters.dateRange}
             onChange={(e) => onDraftChange('dateRange', e.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2 text-[13px] text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15"
+            className={INPUT_CLS}
           >
             {DATE_JOINED_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -141,17 +127,14 @@ export default function CustomerFilters({
         </div>
 
         <div>
-          <label
-            htmlFor="filter-sort-by"
-            className="block text-[12px] font-medium text-[#334155]"
-          >
+          <label htmlFor="filter-sort-by" className="block text-[12px] font-medium text-[#334155]">
             Sort By
           </label>
           <select
             id="filter-sort-by"
             value={draftFilters.sortBy}
             onChange={(e) => onDraftChange('sortBy', e.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2 text-[13px] text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15"
+            className={INPUT_CLS}
           >
             {SORT_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -161,20 +144,13 @@ export default function CustomerFilters({
           </select>
         </div>
 
-        <button
-          type="submit"
-          className="cursor-pointer rounded-lg bg-[#1D4ED8] px-4 py-2 text-[13px] font-semibold text-white transition duration-150 ease-out hover:bg-[#0037B0] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/25"
-        >
+        <Button type="submit" variant="primary" className="w-full">
           Apply Filters
-        </button>
+        </Button>
 
-        <button
-          type="button"
-          onClick={onClear}
-          className="cursor-pointer rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-4 py-2 text-[13px] font-medium text-[#334155] transition duration-150 ease-out hover:bg-[#F8FAFC] hover:text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15"
-        >
+        <Button type="button" variant="secondary" onClick={onClear} className="w-full">
           Clear Filters
-        </button>
+        </Button>
       </div>
     </form>
   );

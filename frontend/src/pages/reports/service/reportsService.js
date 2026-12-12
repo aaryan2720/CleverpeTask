@@ -1,4 +1,4 @@
-import { getOrdersStore } from '../../../api/ordersMockData';
+import { getOrdersStore } from '../../getAllOrders/service/ordersMockData';
 
 const REFERENCE_DATE = new Date('2026-12-10T23:59:59');
 

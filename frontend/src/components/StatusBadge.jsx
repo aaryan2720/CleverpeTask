@@ -1,4 +1,14 @@
 const STATUS_STYLES = {
+  Active: {
+    bg: 'bg-[#ecfdf5]',
+    text: 'text-[#15803d]',
+    dot: 'bg-[#15803d]',
+  },
+  Inactive: {
+    bg: 'bg-[#fef2f2]',
+    text: 'text-[#dc2626]',
+    dot: 'bg-[#dc2626]',
+  },
   Completed: {
     bg: 'bg-[#ecfdf5]',
     text: 'text-[#15803d]',

@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import {
   BarChart3,
+  Landmark,
   LayoutGrid,
   LogOut,
   Settings,
@@ -16,6 +17,7 @@ const MAIN_MENU_ITEMS = [
   { label: 'Merchants', to: '/merchants', icon: Store },
   { label: 'Customers', to: '/customers', icon: Users },
   { label: 'Orders', to: '/orders', icon: ShoppingBag },
+  { label: 'Lenders', to: '/lenders', icon: Landmark },
   { label: 'Reports', to: '/reports', icon: BarChart3 },
 ];
 

@@ -1,21 +1,23 @@
-import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import toast from 'react-hot-toast';
-import DeleteOrderModal from '../../components/DeleteOrderModal';
-import OrderActionBar from './components/OrderActionBar';
+import { useEffect } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
+import StatusBadge from '../../components/StatusBadge';
 import OrderOverviewCard from './components/OrderOverviewCard';
 import CustomerInfoCard from './components/CustomerInfoCard';
 import MerchantInfoCard from './components/MerchantInfoCard';
 import LenderFinancingCard from './components/LenderFinancingCard';
 import SettlementInfoCard from './components/SettlementInfoCard';
 import EditOrderForm from './components/EditOrderForm';
-import { deleteOrder, fetchOrderDetail } from './service/orderDetailService';
+import { fetchOrderDetail } from './service/orderDetailService';
 
 export default function GetOrderByIdPage({ mode = 'view' }) {
   const { id } = useParams();
-  const navigate = useNavigate();
-  const [deleteOpen, setDeleteOpen] = useState(false);
 
+useEffect(() => {
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}, [id]);
+
+  
   const order = fetchOrderDetail(id);
 
   if (!order) {
@@ -39,16 +41,26 @@ export default function GetOrderByIdPage({ mode = 'view' }) {
     return <EditOrderForm order={order} />;
   }
 
-  const handleConfirmDelete = () => {
-    deleteOrder(order.id);
-    toast.success(`Order #${order.orderId} deleted`);
-    setDeleteOpen(false);
-    navigate('/orders');
-  };
-
   return (
     <div className="flex flex-col gap-[24px]">
-      <OrderActionBar order={order} onDeleteClick={() => setDeleteOpen(true)} />
+      {/* Page Header with Back Link */}
+      <div className="flex flex-col gap-1.5">
+        <Link
+          to="/orders"
+          className="inline-flex w-fit items-center gap-1.5 text-[13px] font-medium text-[#475569] transition-colors hover:text-[#0f172a]"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>Back to Orders</span>
+        </Link>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-[24px] font-bold leading-[32px] tracking-[-0.48px] text-[#0f172a]">
+            #{order.orderId}
+          </h1>
+          <StatusBadge status={order.orderStatus} />
+        </div>
+      </div>
+
       <OrderOverviewCard order={order} />
 
       <div className="grid grid-cols-1 gap-[24px] lg:grid-cols-2">
@@ -58,13 +70,6 @@ export default function GetOrderByIdPage({ mode = 'view' }) {
 
       <LenderFinancingCard order={order} />
       <SettlementInfoCard order={order} />
-
-      <DeleteOrderModal
-        open={deleteOpen}
-        orderId={order.orderId}
-        onCancel={() => setDeleteOpen(false)}
-        onConfirm={handleConfirmDelete}
-      />
     </div>
   );
 }

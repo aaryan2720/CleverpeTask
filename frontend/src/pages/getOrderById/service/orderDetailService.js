@@ -3,7 +3,7 @@ import {
   getOrderByIdFromStore,
   updateOrderInStore,
   deleteOrderFromStore,
-} from '../../../api/ordersMockData';
+} from '../../getAllOrders/service/ordersMockData';
 
 export function fetchOrderDetail(id) {
   return getOrderByIdFromStore(id);
