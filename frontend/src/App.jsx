@@ -37,7 +37,6 @@ export default function App() {
               <Route path="/merchants/create" element={<CreateMerchant />} />
               <Route path="/merchants/:id" element={<GetMerchantById />} />
               <Route path="/customers" element={<GetAllCustomers />} />
-              <Route path="/customers" element={<GetAllCustomers />} />
               <Route path="/customers/create" element={<CreateCustomer />} />
               <Route path="/customers/:id" element={<GetCustomerById />} />
               <Route path="/orders" element={<GetAllOrdersPage />} />

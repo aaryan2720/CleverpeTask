@@ -1,5 +1,12 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
+function getPageWindow(current, total) {
+  if (total <= 5) return Array.from({ length: total }, (_, i) => i + 1);
+  if (current <= 3) return [1, 2, 3, 4, 5];
+  if (current >= total - 2) return [total - 4, total - 3, total - 2, total - 1, total];
+  return [current - 2, current - 1, current, current + 1, current + 2];
+}
+
 export default function SettlementPagination({
   page,
   rowsPerPage,
@@ -9,7 +16,7 @@ export default function SettlementPagination({
   const totalPages = Math.max(1, Math.ceil(totalItems / rowsPerPage));
   const start = totalItems === 0 ? 0 : (page - 1) * rowsPerPage + 1;
   const end = Math.min(page * rowsPerPage, totalItems);
-  const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+  const pages = getPageWindow(page, totalPages);
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#e2e8f0] bg-[#f8fafc] px-[16px] pt-[13px] pb-[12px]">

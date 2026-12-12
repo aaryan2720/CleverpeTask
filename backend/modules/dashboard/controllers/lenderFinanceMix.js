@@ -1,6 +1,6 @@
 const Order = require('../../../models/Order');
 const Lender = require('../../../models/Lender');
-const { resolveDateRanges } = require('../../orders/utils/dateUtils');
+const { resolveDateRanges } = require('../../utils/dateUtils');
 
 const LENDER_COLORS = ['#1E40AF', '#2563EB', '#3B82F6', '#60A5FA', '#93C5FD'];
 const MAX_DONUT_SLICES = 5;

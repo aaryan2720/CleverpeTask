@@ -1,10 +1,8 @@
 import { getMerchantChartData } from './merchantChartService';
 import { getOrdersChartData } from './ordersChartService';
 import { getOverviewStats } from './overviewService';
-import { getRecentOrders, RECENT_ORDERS_MOCK } from './recentOrdersService';
+import { getRecentOrders } from './recentOrdersService';
 import { getSettlementAndInsights } from './settlementService';
-
-export { RECENT_ORDERS_MOCK };
 
 export async function getDashboardStats(range = 'month', customDates = {}) {
   const [stats, ordersOverTime, topMerchants, recentOrders, insights] =

@@ -7,15 +7,6 @@ import { formatDisplayDate, formatINR } from '../utils/orderFormatters';
 
 const ORDER_STATUSES = ['Completed', 'Processing', 'Pending', 'Cancelled'];
 
-const PRODUCT_DEFAULTS = {
-  'CP-89421': 'Sony Bravia 55" 4K TV',
-  'CP-89420': 'Omron Health Monitor',
-  'CP-89419': 'Ather 450X Electric Scooter',
-  'CP-89418': 'Sheesham Wood Sofa Set',
-  'CP-89417': 'John Jacobs Eyewear',
-  'CP-89416': 'Apple iPad Air M2',
-};
-
 const PRODUCT_SUGGESTIONS = [
   'Sony Bravia 55" 4K TV',
   'Omron Health Monitor',
@@ -35,7 +26,7 @@ export default function EditOrderModal({ order, onClose, onSaved }) {
       : Math.round((Number(order.orderAmount) || 0) / Math.max(initialQty, 1));
 
   const [productName, setProductName] = useState(
-    order.productName || PRODUCT_DEFAULTS[order.orderId] || order.financingProduct || ''
+    order.productName || order.financingProduct || ''
   );
   const [quantity, setQuantity] = useState(String(initialQty));
   const [unitPrice, setUnitPrice] = useState(String(initialUnitPrice));
@@ -61,7 +52,7 @@ export default function EditOrderModal({ order, onClose, onSaved }) {
     order.settlementAmount ?? Math.max(0, totalAmount - (order.platformFee ?? 860))
   );
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!productName.trim()) {
       toast.error('Product name is required.');
@@ -72,16 +63,20 @@ export default function EditOrderModal({ order, onClose, onSaved }) {
       return;
     }
 
-    saveOrderChanges(order.id, {
-      productName: productName.trim(),
-      quantity: parsedQty,
-      unitPrice: parsedPrice,
-      orderAmount: totalAmount,
-      orderStatus,
-    });
-    toast.success(`Order #${order.orderId} updated`);
-    onSaved?.();
-    onClose();
+    try {
+      await saveOrderChanges(order.id, {
+        productName: productName.trim(),
+        quantity: parsedQty,
+        unitPrice: parsedPrice,
+        orderAmount: totalAmount,
+        orderStatus,
+      });
+      toast.success(`Order #${order.orderId} updated`);
+      onSaved?.();
+      onClose();
+    } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || 'Failed to update order.');
+    }
   };
 
   return (

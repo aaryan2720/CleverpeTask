@@ -1,19 +1,21 @@
 import { useMemo } from 'react';
 import { CalendarPlus, CheckCircle2, Store } from 'lucide-react';
-import { INITIAL_MOCK_MERCHANTS } from '../service/merchantService';
 
 export default function MerchantStats({ merchants = [], isLoading = false }) {
   const stats = useMemo(() => {
-    const baseTotal = INITIAL_MOCK_MERCHANTS.length;
-    const baseActive = INITIAL_MOCK_MERCHANTS.filter(
-      (m) => m.status === 'Active'
+    const total = merchants.length;
+    const active = merchants.filter(
+      (m) => String(m.status).toUpperCase() === 'ACTIVE'
     ).length;
-
-    const total = Math.max(0, 328 + (merchants.length - baseTotal));
-    const currentActive = merchants.filter((m) => m.status === 'Active').length;
-    const active = Math.max(0, 312 + (currentActive - baseActive));
     const activePct = total > 0 ? ((active / total) * 100).toFixed(1) : '0.0';
-    const newThisMonth = Math.max(0, 14 + (merchants.length - baseTotal));
+
+    const now = new Date();
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const newThisMonth = merchants.filter((m) => {
+      if (!m.registrationDate) return false;
+      const d = new Date(m.registrationDate);
+      return !Number.isNaN(d.getTime()) && d >= monthStart;
+    }).length;
 
     return { total, active, activePct, newThisMonth };
   }, [merchants]);
@@ -45,9 +47,9 @@ export default function MerchantStats({ merchants = [], isLoading = false }) {
             </p>
             <div className="mt-3 flex items-center gap-2">
               <span className="inline-flex items-center rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[11px] font-semibold text-[#166534] tabular-nums">
-                +6.5%
+                Live
               </span>
-              <span className="text-xs text-[#64748B]">vs previous month</span>
+              <span className="text-xs text-[#64748B]">registered merchants</span>
             </div>
           </>
         )}
@@ -107,9 +109,9 @@ export default function MerchantStats({ merchants = [], isLoading = false }) {
             </p>
             <div className="mt-3 flex items-center gap-2">
               <span className="inline-flex items-center rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[11px] font-semibold text-[#166534] tabular-nums">
-                +3
+                This month
               </span>
-              <span className="text-xs text-[#64748B]">vs last month</span>
+              <span className="text-xs text-[#64748B]">onboarded</span>
             </div>
           </>
         )}

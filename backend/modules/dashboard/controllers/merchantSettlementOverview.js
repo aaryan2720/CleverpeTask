@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const Order = require('../../../models/Order');
 const Merchant = require('../../../models/Merchant');
 const Lender = require('../../../models/Lender');
-const { resolveDateRanges } = require('../../orders/utils/dateUtils');
+const { resolveDateRanges } = require('../../utils/dateUtils');
 
 const PENDING_STATUSES = ['PENDING', 'PROCESSING'];
 

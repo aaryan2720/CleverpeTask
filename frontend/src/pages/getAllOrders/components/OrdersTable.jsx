@@ -3,21 +3,8 @@ import { Eye, Pencil, Trash2 } from 'lucide-react';
 import StatusBadge from '../../../components/StatusBadge';
 import { formatDisplayDate, formatINR } from '../utils/orderFormatters';
 
-const DEFAULT_PRODUCTS_BY_ID = {
-  'CP-89421': 'Sony Bravia 55" 4K TV',
-  'CP-89420': 'Omron Health Monitor',
-  'CP-89419': 'Ather 450X Electric Scooter',
-  'CP-89418': 'Sheesham Wood Sofa Set',
-  'CP-89417': 'John Jacobs Eyewear',
-  'CP-89416': 'Apple iPad Air M2',
-  'CP-89415': 'Ather Rizta S Scooter',
-  'CP-89414': 'Ergonomic Study Desk',
-};
-
 function formatDisplayOrderId(orderId = '') {
-  const clean = String(orderId).replace(/^#/, '');
-  if (clean.startsWith('CP-')) return `#TB-${clean.slice(3)}`;
-  return `#${clean}`;
+  return `#${String(orderId).replace(/^#/, '')}`;
 }
 
 export default function OrdersTable({
@@ -90,9 +77,8 @@ export default function OrdersTable({
               orders.map((order) => {
                 const productLabel =
                   order.productName ||
-                  DEFAULT_PRODUCTS_BY_ID[order.orderId] ||
                   order.financingProduct ||
-                  'Consumer Durable';
+                  '—';
                 const qty = order.quantity ?? 1;
 
                 return (

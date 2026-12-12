@@ -30,7 +30,7 @@ const ORDER_TABLE_HEADERS = [
     key: 'lender',
     label: 'Lender',
     cellClassName: 'text-[#475569]',
-    render: (row) => row.lender || 'Axis Finance',
+    render: (row) => row.lender || '—',
   },
   {
     key: 'date',

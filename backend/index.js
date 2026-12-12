@@ -19,6 +19,7 @@ const customerRoutes = require('./modules/customer/routes/customerRoutes');
 const lenderRoutes = require('./modules/lender/routes/lenderRoutes');
 const dashboardRoutes = require('./modules/dashboard/routes/dashboardRoutes');
 const reportsRoutes = require('./modules/reportsAndSettlement/routes/reportsRoutes');
+const orderRoutes = require('./modules/orders/routes/orderRoutes');
 
 // Initialize Express
 const app = express();
@@ -55,6 +56,7 @@ app.use('/api/customers', customerRoutes);
 app.use('/api/lenders', lenderRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/reports', reportsRoutes);
+app.use('/api/orders', orderRoutes);
 
 // Start server after database connection
 const PORT = process.env.PORT || 5000;

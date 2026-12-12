@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import DeleteOrderModal from '../../components/DeleteOrderModal';
 import EditOrderModal from './components/EditOrderModal';
@@ -18,7 +19,17 @@ const DEFAULT_FILTERS = {
   customEnd: '',
 };
 
+const EMPTY_METRICS = {
+  totalOrders: 0,
+  completedOrders: 0,
+  pendingOrders: 0,
+  totalValue: 0,
+  completionRate: '0.0',
+  pendingRate: '0.0',
+};
+
 export default function GetAllOrdersPage() {
+  const queryClient = useQueryClient();
   const [draftFilters, setDraftFilters] = useState(DEFAULT_FILTERS);
   const [appliedFilters, setAppliedFilters] = useState(DEFAULT_FILTERS);
   const [page, setPage] = useState(1);
@@ -26,26 +37,38 @@ export default function GetAllOrdersPage() {
   const [editTarget, setEditTarget] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleteError, setDeleteError] = useState(null);
-  const [refreshTick, setRefreshTick] = useState(0);
 
-  const { orders, merchants, metrics } = fetchOrders(appliedFilters);
-  void refreshTick;
+  const ordersQuery = useQuery({
+    queryKey: ['orders', appliedFilters, page, rowsPerPage],
+    queryFn: () => fetchOrders({ ...appliedFilters, page, limit: rowsPerPage }),
+    placeholderData: keepPreviousData,
+  });
 
-  const paginatedOrders = useMemo(() => {
-    const start = (page - 1) * rowsPerPage;
-    return orders.slice(start, start + rowsPerPage);
-  }, [orders, page, rowsPerPage]);
+  const orders = ordersQuery.data?.orders || [];
+  const totalCount = ordersQuery.data?.totalCount ?? orders.length;
+  const merchants = ordersQuery.data?.merchants || [];
+  const metrics = ordersQuery.data?.metrics || EMPTY_METRICS;
 
-  const handleConfirmDelete = () => {
+  const invalidateOrderQueries = () => {
+    queryClient.invalidateQueries({ queryKey: ['orders'] });
+    queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    queryClient.invalidateQueries({ queryKey: ['reports'] });
+  };
+
+  const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
     try {
-      removeOrder(deleteTarget.id);
+      await removeOrder(deleteTarget.id);
       toast.success(`Order #${deleteTarget.orderId} deleted`);
       setDeleteTarget(null);
       setDeleteError(null);
-      setRefreshTick((t) => t + 1);
+      invalidateOrderQueries();
     } catch (err) {
-      setDeleteError(err?.message || 'Unable to delete this order due to a network error.');
+      setDeleteError(
+        err?.response?.data?.message ||
+          err?.message ||
+          'Unable to delete this order due to a network error.'
+      );
     }
   };
 
@@ -66,22 +89,35 @@ export default function GetAllOrdersPage() {
         draftFilters={draftFilters}
         merchants={merchants}
         onChange={(key, val) => setDraftFilters((prev) => ({ ...prev, [key]: val }))}
-        onApply={() => { setAppliedFilters(draftFilters); setPage(1); }}
-        onClear={() => { setDraftFilters(DEFAULT_FILTERS); setAppliedFilters(DEFAULT_FILTERS); setPage(1); }}
+        onApply={() => {
+          setAppliedFilters(draftFilters);
+          setPage(1);
+        }}
+        onClear={() => {
+          setDraftFilters(DEFAULT_FILTERS);
+          setAppliedFilters(DEFAULT_FILTERS);
+          setPage(1);
+        }}
       />
 
       <OrdersTable
-        orders={paginatedOrders}
-        totalCount={orders.length}
+        orders={orders}
+        totalCount={totalCount}
         onEditClick={setEditTarget}
-        onDeleteClick={(order) => { setDeleteError(null); setDeleteTarget(order); }}
+        onDeleteClick={(order) => {
+          setDeleteError(null);
+          setDeleteTarget(order);
+        }}
         footer={
           <OrdersPagination
             page={page}
             rowsPerPage={rowsPerPage}
-            totalItems={orders.length}
+            totalItems={totalCount}
             onPageChange={setPage}
-            onRowsChange={(newRows) => { setRowsPerPage(newRows); setPage(1); }}
+            onRowsChange={(newRows) => {
+              setRowsPerPage(newRows);
+              setPage(1);
+            }}
           />
         }
       />
@@ -90,7 +126,7 @@ export default function GetAllOrdersPage() {
         <EditOrderModal
           order={editTarget}
           onClose={() => setEditTarget(null)}
-          onSaved={() => setRefreshTick((t) => t + 1)}
+          onSaved={invalidateOrderQueries}
         />
       )}
 
@@ -98,7 +134,10 @@ export default function GetAllOrdersPage() {
         open={Boolean(deleteTarget)}
         order={deleteTarget}
         error={deleteError}
-        onCancel={() => { setDeleteTarget(null); setDeleteError(null); }}
+        onCancel={() => {
+          setDeleteTarget(null);
+          setDeleteError(null);
+        }}
         onConfirm={handleConfirmDelete}
         onRetry={handleConfirmDelete}
       />

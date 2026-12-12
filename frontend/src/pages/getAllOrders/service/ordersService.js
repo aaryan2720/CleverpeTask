@@ -1,26 +1,41 @@
-import {
-  getOrdersStore,
-  deleteOrderFromStore,
-} from '../../getAllOrders/service/ordersMockData';
+import axiosInstance from '../../../api/axiosInstance';
 
-const REFERENCE_DATE = new Date('2026-12-10T23:59:59');
-
-function matchesTimeRange(orderDateStr, timeRange, customStart, customEnd) {
-  if (!timeRange || timeRange === 'All Time') return true;
-  if (timeRange === 'Custom') {
-    if (customStart && orderDateStr < customStart) return false;
-    if (customEnd && orderDateStr > customEnd) return false;
-    return true;
-  }
-  const orderDate = new Date(`${orderDateStr}T00:00:00`);
-  const diffDays = (REFERENCE_DATE - orderDate) / (1000 * 60 * 60 * 24);
-  if (timeRange === 'Today') return diffDays <= 1;
-  if (timeRange === 'This Week' || timeRange === 'Last 7 Days') return diffDays <= 7;
-  if (timeRange === 'This Month' || timeRange === 'Last 30 Days') return diffDays <= 30;
-  return true;
+function toIsoDate(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
 }
 
-export function fetchOrders({
+function resolveDateParams(timeRange, customStart, customEnd) {
+  if (!timeRange || timeRange === 'All Time') return {};
+  if (timeRange === 'Custom') {
+    const params = {};
+    if (customStart) params.startDate = customStart;
+    if (customEnd) params.endDate = customEnd;
+    return params;
+  }
+
+  const end = new Date();
+  const start = new Date(end);
+
+  if (timeRange === 'Today') {
+    const iso = toIsoDate(end);
+    return { startDate: iso, endDate: iso };
+  }
+  if (timeRange === 'This Week' || timeRange === 'Last 7 Days') {
+    start.setDate(end.getDate() - 6);
+    return { startDate: toIsoDate(start), endDate: toIsoDate(end) };
+  }
+  if (timeRange === 'This Month' || timeRange === 'Last 30 Days') {
+    start.setDate(end.getDate() - 29);
+    return { startDate: toIsoDate(start), endDate: toIsoDate(end) };
+  }
+
+  return {};
+}
+
+export async function fetchOrders({
   search = '',
   orderId = '',
   status = 'All Status',
@@ -28,46 +43,43 @@ export function fetchOrders({
   timeRange = 'All Time',
   customStart = '',
   customEnd = '',
+  page = 1,
+  limit = 8,
 } = {}) {
-  const all = getOrdersStore();
-  const q = search.trim().toLowerCase();
-  const idQ = orderId.trim().toLowerCase().replace(/^#/, '').replace(/^tb-/, 'cp-');
+  const params = {
+    ...resolveDateParams(timeRange, customStart, customEnd),
+    page,
+    limit,
+  };
 
-  const filtered = all.filter((order) => {
-    if (q) {
-      const displayId = order.orderId.replace(/^CP-/i, 'TB-');
-      const hay = `${order.orderId} ${displayId} ${order.customerName} ${order.merchantName} ${order.lenderName} ${order.productName || ''}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    if (idQ && !order.orderId.toLowerCase().includes(idQ)) return false;
-    if (status !== 'All Status' && status !== 'All Statuses' && order.orderStatus !== status) {
-      return false;
-    }
-    if (merchant !== 'All Merchants' && order.merchantName !== merchant) return false;
-    if (!matchesTimeRange(order.orderDate, timeRange, customStart, customEnd)) return false;
-    return true;
-  });
+  if (search.trim()) params.search = search.trim();
+  if (orderId.trim()) params.orderId = orderId.trim();
+  if (status && status !== 'All Status' && status !== 'All Statuses') {
+    params.status = status;
+  }
+  if (merchant && merchant !== 'All Merchants') {
+    params.merchant = merchant;
+  }
 
-  const merchants = Array.from(new Set(all.map((o) => o.merchantName))).sort();
-  const totalOrders = all.length;
-  const completedOrders = all.filter((o) => o.orderStatus === 'Completed').length;
-  const pendingOrders = all.filter((o) => o.orderStatus === 'Pending').length;
-  const totalValue = all.reduce((sum, o) => sum + o.orderAmount, 0);
+  const response = await axiosInstance.get('/orders', { params });
+  const payload = response.data?.data ?? response.data ?? {};
 
   return {
-    orders: filtered,
-    merchants,
-    metrics: {
-      totalOrders,
-      completedOrders,
-      pendingOrders,
-      totalValue,
-      completionRate: totalOrders ? ((completedOrders / totalOrders) * 100).toFixed(1) : '0.0',
-      pendingRate: totalOrders ? ((pendingOrders / totalOrders) * 100).toFixed(1) : '0.0',
+    orders: Array.isArray(payload.orders) ? payload.orders : [],
+    totalCount: payload.totalCount ?? (Array.isArray(payload.orders) ? payload.orders.length : 0),
+    merchants: Array.isArray(payload.merchants) ? payload.merchants : [],
+    metrics: payload.metrics || {
+      totalOrders: 0,
+      completedOrders: 0,
+      pendingOrders: 0,
+      totalValue: 0,
+      completionRate: '0.0',
+      pendingRate: '0.0',
     },
   };
 }
 
-export function removeOrder(id) {
-  return deleteOrderFromStore(id);
+export async function removeOrder(id) {
+  const response = await axiosInstance.delete(`/orders/${id}`);
+  return response.data?.data ?? response.data;
 }
